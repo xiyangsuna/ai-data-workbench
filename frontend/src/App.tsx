@@ -19,7 +19,7 @@ const flagsOf = (t: any): string[] => {
 const pct = (v: any): string => {
   const n = num(v)
   if (n === null) return '—'
-  return `${(n <= 1 ? n * 100 : n).toFixed(1)}%`
+  return `${(n <= 1 ? n * 100 : n).toFixed(2)}%`
 }
 const fmtTime = (v: any) => (v ? String(v).replace('T', ' ').slice(0, 19) : '—')
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -525,7 +525,12 @@ export default function App() {
           {lastResolution && (
             <div className="card resolution">
               <h3>最近一次修复结果</h3>
-              <pre>{JSON.stringify(lastResolution, null, 2)}</pre>
+              <p>修复动作：<b>{ACTION_LABEL[lastResolution.action] ?? lastResolution.action ?? '—'}</b>
+                {' '}· 异常状态：<b>{lastResolution.status === 'resolved' ? '已解决' : (lastResolution.status ?? '—')}</b>
+                {lastResolution.task_key ? <> · 任务：<b>{lastResolution.task_key}</b></> : null}</p>
+              <p className="muted">修复前：{lastResolution.before?.execution_status ?? '—'} / {lastResolution.before?.analysis_status ?? '—'}
+                {' '}→ 修复后：{lastResolution.after?.execution_status ?? '—'} / {lastResolution.after?.analysis_status ?? '—'}
+                （前后状态已写入审计日志，可在任务详情核对 attempt 历史）</p>
             </div>
           )}
 

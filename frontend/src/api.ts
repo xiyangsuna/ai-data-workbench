@@ -19,8 +19,8 @@ async function request<T = any>(path: string, init: RequestInit = {}): Promise<T
   let res: Response
   try {
     res = await fetch(`${BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
       ...init,
+      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
     })
   } catch {
     throw new ApiError(0, '无法连接后端服务（/api/v1）。请确认后端已启动在 8000 端口 后重试。')
@@ -81,7 +81,7 @@ export async function waitForJob(
   onProgress?: (job: any) => void,
   timeoutMs = 120_000,
 ): Promise<any> {
-  const jobId = resp?.job_id ?? resp?.job?.id ?? resp?.id
+  const jobId = resp?.job_id ?? resp?.job?.id
   const status = resp?.status ?? resp?.job?.status
   if (!jobId || status === 'succeeded' || status === 'failed' || status === undefined && !resp?.job_id) {
     if (status === 'failed') throw new ApiError(500, resp?.error || '任务执行失败', undefined, resp)
