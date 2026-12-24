@@ -1,89 +1,120 @@
-"""重点一：状态正确——口径、状态机非法迁移、幂等不污染计数。"""
-from tests.conftest import find_task
+from sqlalchemy import select
+
+from app.models import AnalysisResult, Attempt, Task
+from tests.conftest import drain, upload
 
 
-def test_health_and_seed_import_counts(client):
-    assert client.get("/api/v1/health").json()["status"] == "ok"
-    resp = client.post("/api/v1/imports/seed", json={})
-    assert resp.status_code == 202
-    job = client.get(f"/api/v1/jobs/{resp.json()['job_id']}").json()
-    assert job["status"] == "succeeded"
-    result = job["result"]
-    assert (result["brands"], result["products"], result["assets"],
-            result["intents"], result["platforms"], result["tasks"]) == (3, 9, 12, 12, 3, 144)
+def test_empty_database_is_not_seeded(client):
+    overview = client.get("/api/v1/overview").json()
+    assert overview["expected"] == 0 and overview["mention_rate"] is None
+    assert client.post("/api/v1/imports/seed", json={}).status_code == 404
+    assert client.get("/api/v1/settings").json()["analysis"]["configured"] is False
 
 
-def test_overview_metric_denominators(imported):
-    ov = imported.get("/api/v1/overview").json()
-    assert ov["expected"] == 144
-    # 133 有效完成：144 - missing2 - collect_failed2 - stuck2 - 无分析2 - 证据无效2 - 分析失败1
-    assert ov["valid_done"] == 133
-    assert ov["abnormal"] == 13  # 含 duplicate 2（有效完成但带健康标记）
-    assert ov["completion_rate"] == round(133 / 144, 4)
-    # 提及率分母 = 有效完成，不是应有任务
-    assert ov["mention_rate"] == round(ov["mentioned_count"] / 133, 4)
-    assert ov["mention_rate"] != round(ov["mentioned_count"] / 144, 4)
-    assert {p["platform"] for p in ov["by_platform"]} == {"chatgpt", "gemini", "perplexity"}
-    assert sum(p["expected"] for p in ov["by_platform"]) == 144
+def test_real_import_is_async_and_preserves_source(imported):
+    tasks = imported.get("/api/v1/tasks").json()
+    assert tasks["total"] == 1
+    detail = imported.get(f"/api/v1/tasks/{tasks['items'][0]['id']}").json()
+    assert detail["data_origin"] == "imported"
+    assert detail["raw_answer"] == "回答仅为测试专用文本。"
+    assert detail["current_analysis"] is None and not detail["valid_done"]
+    assert detail["attempts"][0]["source_label"] == "test-only"
 
 
-def test_overview_filters_and_null_mention_rate(imported):
-    ov = imported.get("/api/v1/overview", params={"platform": "gemini"}).json()
-    assert ov["expected"] == 48
-    ov = imported.get("/api/v1/overview", params={"brand_id": 1}).json()
-    assert ov["expected"] == 48  # 3 产品资产 + 1 品牌资产 × 3 平台 × 4 日期
-    ov = imported.get("/api/v1/overview",
-                      params={"date_from": "2026-12-18", "date_to": "2026-12-18"}).json()
-    assert ov["expected"] == 36
-    empty = imported.get("/api/v1/overview", params={"brand_id": 999}).json()
-    assert empty["expected"] == 0 and empty["mention_rate"] is None
+def test_duplicate_import_does_not_double_count(imported, business):
+    assert upload(imported, [business]).status_code == 202
+    drain(imported)
+    assert imported.get("/api/v1/tasks").json()["total"] == 1
 
 
-def test_import_idempotent_no_double_count(imported):
-    again = imported.post("/api/v1/imports/seed", json={})
-    assert again.json()["idempotent_replay"] is True
-    ov = imported.get("/api/v1/overview").json()
-    assert ov["expected"] == 144 and ov["valid_done"] == 133
-    total_attempts = sum(
-        t["attempt_count"] for t in
-        imported.get("/api/v1/tasks", params={"page_size": 200}).json()["items"])
-    assert total_attempts == 144
+def test_metric_only_uses_current_attempt_and_latest_analysis(imported):
+    factory = imported.app.state.session_factory
+    with factory() as db:
+        task = db.scalar(select(Task))
+        db.add(
+            AnalysisResult(
+                task_id=task.id,
+                attempt_id=task.current_attempt_id,
+                mode="live",
+                validation_status="passed",
+                brand_mentioned=True,
+                recommended=False,
+            )
+        )
+        task.analysis_status = "analyzed"
+        db.commit()
+    result = imported.get("/api/v1/overview").json()
+    assert result["valid_done"] == 1 and result["mention_rate"] == 1
+    with factory() as db:
+        task = db.scalar(select(Task))
+        new = Attempt(task_id=task.id, attempt_no=2, status="failed")
+        db.add(new)
+        db.flush()
+        task.current_attempt_id = new.id
+        db.commit()
+    result = imported.get("/api/v1/overview").json()
+    assert result["valid_done"] == 0 and result["mention_rate"] is None
 
 
-def test_illegal_transition_retry_collected_409(imported):
-    valid = next(t for t in imported.get(
-        "/api/v1/tasks", params={"page_size": 200}).json()["items"] if t["valid_done"])
-    resp = imported.post(f"/api/v1/tasks/{valid['id']}/retry", json={})
-    assert resp.status_code == 409
-    assert resp.json()["code"] == "already_collected"
+def test_legacy_and_invalid_data_are_excluded(imported):
+    with imported.app.state.session_factory() as db:
+        task = db.scalar(select(Task))
+        task.data_origin = "legacy"
+        db.commit()
+    assert imported.get("/api/v1/overview").json()["expected"] == 0
+    assert imported.get("/api/v1/tasks").json()["total"] == 0
 
 
-def test_illegal_transition_reanalyze_without_answer_409(imported):
-    missing = find_task(imported, "missing")
-    resp = imported.post(f"/api/v1/tasks/{missing['id']}/reanalyze", json={"mode": "mock"})
-    assert resp.status_code == 409
-    assert resp.json()["code"] == "no_raw_answer"
+def test_filter_validation_and_pagination(imported):
+    assert (
+        imported.get("/api/v1/tasks", params={"execution_status": "bogus"}).status_code
+        == 422
+    )
+    assert (
+        imported.get(
+            "/api/v1/overview",
+            params={"date_from": "2026-12-24", "date_to": "2026-01-01"},
+        ).status_code
+        == 422
+    )
+    page = imported.get("/api/v1/tasks", params={"page": 2, "page_size": 1}).json()
+    assert page["total"] == 1 and page["items"] == []
+    assert (
+        imported.get("/api/v1/overview", params={"platform": "gemini"}).json()[
+            "expected"
+        ]
+        == 0
+    )
 
 
-def test_retry_idempotency_key_single_attempt(imported):
-    failed = find_task(imported, "collect_failed")
-    headers = {"Idempotency-Key": "retry-test-1"}
-    first = imported.post(f"/api/v1/tasks/{failed['id']}/retry", json={}, headers=headers)
-    second = imported.post(f"/api/v1/tasks/{failed['id']}/retry", json={}, headers=headers)
-    assert first.json()["job_id"] == second.json()["job_id"]
-    assert second.json()["idempotent_replay"] is True
-    detail = imported.get(f"/api/v1/tasks/{failed['id']}").json()
-    assert detail["attempt_count"] == 2  # 原失败 attempt + 1 次补采，历史保留
-    assert detail["attempts"][0]["status"] == "failed"
-    assert detail["valid_done"] is True
-    assert imported.get("/api/v1/overview").json()["valid_done"] == 134
+def test_no_mock_mode_or_collecting_imported_data(imported):
+    id = imported.get("/api/v1/tasks").json()["items"][0]["id"]
+    assert (
+        imported.post(
+            f"/api/v1/tasks/{id}/reanalyze", json={"mode": "mock"}
+        ).status_code
+        == 422
+    )
+    assert (
+        imported.post(f"/api/v1/tasks/{id}/retry", json={"confirm": True}).status_code
+        == 409
+    )
+    assert (
+        imported.post(f"/api/v1/tasks/{id}/reanalyze", json={"confirm": True}).json()[
+            "code"
+        ]
+        == "analysis_not_configured"
+    )
 
 
-def test_task_list_pagination_and_detail(imported):
-    page = imported.get("/api/v1/tasks", params={"page": 2, "page_size": 10}).json()
-    assert page["total"] == 144 and len(page["items"]) == 10
-    detail = imported.get(f"/api/v1/tasks/{page['items'][0]['id']}").json()
-    for key in ("task_key", "question_text", "raw_answer", "current_analysis",
-                "attempts", "incidents", "health_flags"):
-        assert key in detail
-    assert imported.get("/api/v1/tasks/99999").status_code == 404
+def test_export_csv_formula_safety(imported):
+    with imported.app.state.session_factory() as db:
+        task = db.scalar(select(Task))
+        task.asset.name = "=1+1"
+        db.commit()
+    response = imported.get("/api/v1/exports/tasks.csv")
+    assert response.status_code == 200 and "'=1+1" in response.text
+    assert (
+        imported.get("/api/v1/audit-logs").json()["items"][0]["action"]
+        == "export_tasks"
+    )

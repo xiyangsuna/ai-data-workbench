@@ -1,78 +1,180 @@
-"""重点二：证据追溯——子串校验、引用子集、重解析留痕、Mock/Live 标识。"""
-from app.analyzer import mock_analyze, validate_output
-from tests.conftest import find_task
+import json
+from dataclasses import replace
 
-RAW = "综合来看，星澜云盘（星澜科技）表现突出，值得推荐。售后也不错。"
-SOURCES = ["https://example.com/a"]
+import httpx
+import pytest
 
-
-def _out(**kw):
-    base = {"summary": "s", "brand_mentioned": True, "recommended": True,
-            "evidence_text": "星澜云盘（星澜科技）表现突出，值得推荐。",
-            "citation_urls": SOURCES, "risk_flags": []}
-    return {**base, **kw}
+from app import analyzer, providers
+from app.connectors import get_collector
+from app.models import Intent, Task
+from app.providers import ProviderError
+from tests.conftest import REAL_CLIENT
 
 
-def test_evidence_substring_validation():
-    assert validate_output(_out(), RAW, SOURCES) == []
-    errors = validate_output(_out(evidence_text="原文里没有这句话。"), RAW, SOURCES)
-    assert "evidence_not_substring" in errors
-    # 空白差异归一化后仍算子串
-    assert validate_output(_out(evidence_text="星澜云盘（星澜科技） 表现突出，值得推荐。"),
-                           RAW, SOURCES) == []
+def output(**changes):
+    return {
+        "summary": "测试结论",
+        "brand_mentioned": False,
+        "recommended": False,
+        "evidence_text": "测试专用文本",
+        "citation_urls": [],
+        "risk_flags": [],
+        **changes,
+    }
 
 
-def test_citation_must_be_subset_of_source():
-    errors = validate_output(_out(citation_urls=["https://evil.example.com/x"]), RAW, SOURCES)
-    assert "citation_not_in_source" in errors
+def test_evidence_substring_and_citation_rules():
+    assert analyzer.validate_output(output(), "回答仅为测试专用文本。", []) == []
+    assert "evidence_not_substring" in analyzer.validate_output(
+        output(evidence_text="不在原文"), "原文", []
+    )
+    assert "citation_not_in_source" in analyzer.validate_output(
+        output(citation_urls=["https://untrusted.invalid"]), "测试专用文本", []
+    )
+    assert "recommended_without_mention" in analyzer.validate_output(
+        output(recommended=True), "测试专用文本", []
+    )
 
 
-def test_mock_analyzer_deterministic_and_traceable():
-    a = mock_analyze(RAW, "星澜云盘", "星澜科技", "哪款云存储好？", SOURCES)
-    b = mock_analyze(RAW, "星澜云盘", "星澜科技", "哪款云存储好？", SOURCES)
-    assert a == b and a.mode == "mock" and a.brand_mentioned and a.recommended
-    assert a.evidence_text in RAW
+def test_analyzer_rejects_missing_configuration(settings):
+    with pytest.raises(ProviderError, match="analysis_not_configured"):
+        analyzer.live_analyze(settings, "原文", "资产", "品牌", "问题", [])
 
 
-def test_reanalyze_mock_appends_analysis_with_evidence(imported):
-    task = find_task(imported, "evidence_mismatch")
-    before = imported.get(f"/api/v1/tasks/{task['id']}").json()
-    assert before["analysis_status"] == "evidence_invalid"
-    assert before["current_analysis"]["validation_status"] == "failed"
+def test_real_protocol_analysis_appends_and_validates(imported, monkeypatch):
+    settings = replace(imported.app.state.settings, llm_api_key="test-only-key")
+    imported.app.state.settings = settings
 
-    resp = imported.post(f"/api/v1/tasks/{task['id']}/reanalyze", json={"mode": "mock"},
-                         headers={"Idempotency-Key": "reanalyze-1"})
-    assert resp.status_code == 202
-    job = imported.get(f"/api/v1/jobs/{resp.json()['job_id']}").json()
-    assert job["status"] == "succeeded"
-    assert job["result"]["validation_status"] == "passed"
-    assert job["result"]["mode"] == "mock"
+    def handler(request):
+        body = json.loads(request.content)
+        assert body["messages"][0]["role"] == "system"
+        return httpx.Response(
+            200,
+            json={
+                "model": "test-provider-model",
+                "choices": [
+                    {"message": {"content": json.dumps(output(), ensure_ascii=False)}}
+                ],
+            },
+        )
 
-    after = imported.get(f"/api/v1/tasks/{task['id']}").json()
-    assert after["analysis_status"] == "analyzed" and after["valid_done"] is True
-    assert len(after["analyses"]) == len(before["analyses"]) + 1  # 新增一行，不覆盖旧结果
-    current = after["current_analysis"]
-    assert current["evidence_text"] in after["raw_answer"]
-    assert set(current["citation_urls"]).issubset(set(after["citation_urls"]))
-    assert current["input_hash"] and current["model_name"] == "mock-rules-v1"
+    monkeypatch.setattr(
+        providers.httpx,
+        "Client",
+        lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(handler), **kw),
+    )
+    from app.services import get_task, run_analysis
 
-
-def test_reanalyze_idempotency_key_reuses_job(imported):
-    task = find_task(imported, "analysis_missing")
-    headers = {"Idempotency-Key": "reanalyze-dup"}
-    first = imported.post(f"/api/v1/tasks/{task['id']}/reanalyze",
-                          json={"mode": "mock"}, headers=headers)
-    second = imported.post(f"/api/v1/tasks/{task['id']}/reanalyze",
-                           json={"mode": "mock"}, headers=headers)
-    assert first.json()["job_id"] == second.json()["job_id"]
-    detail = imported.get(f"/api/v1/tasks/{task['id']}").json()
-    assert len(detail["analyses"]) == 1  # 只解析一次
+    with imported.app.state.session_factory() as db:
+        id = imported.get("/api/v1/tasks").json()["items"][0]["id"]
+        run_analysis(db, settings, get_task(db, id), "test-admin")
+        run_analysis(db, settings, get_task(db, id), "test-admin")
+    detail = imported.get(f"/api/v1/tasks/{id}").json()
+    assert len(detail["analyses"]) == 2 and detail["valid_done"]
+    assert detail["current_analysis"]["model_name"] == "test-provider-model"
 
 
-def test_live_without_key_is_honest_503(imported):
-    task = find_task(imported, "analysis_missing")
-    resp = imported.post(f"/api/v1/tasks/{task['id']}/reanalyze", json={"mode": "live"})
-    assert resp.status_code == 503
-    assert resp.json()["code"] == "live_not_configured"
-    health = imported.get("/api/v1/health").json()
-    assert health["live_configured"] is False and health["analyzer_mode"] == "mock"
+def test_provider_errors_do_not_leak_response_body(settings, monkeypatch):
+    monkeypatch.setattr(
+        providers.httpx,
+        "Client",
+        lambda **kw: REAL_CLIENT(
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(401, text="private-provider-secret")
+            ),
+            **kw,
+        ),
+    )
+    with pytest.raises(ProviderError) as error:
+        providers.request_json(settings, "https://api.openai.com/v1/responses", {}, {})
+    assert str(error.value) == "provider_credentials_rejected"
+
+
+def test_retry_after_is_not_bypassed(settings, monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(429, headers={"Retry-After": "120"})
+
+    monkeypatch.setattr(
+        providers.httpx,
+        "Client",
+        lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(handler), **kw),
+    )
+    with pytest.raises(ProviderError, match="provider_rate_limited"):
+        providers.request_json(settings, "https://api.openai.com/v1/responses", {}, {})
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    "code,payload",
+    [
+        (
+            "chatgpt",
+            {
+                "id": "test-response",
+                "model": "test-model",
+                "output": [
+                    {
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": "测试回答",
+                                "annotations": [],
+                            }
+                        ]
+                    }
+                ],
+            },
+        ),
+        (
+            "gemini",
+            {
+                "candidates": [{"content": {"parts": [{"text": "测试回答"}]}}],
+                "modelVersion": "test-model",
+            },
+        ),
+        (
+            "perplexity",
+            {
+                "id": "test-response",
+                "model": "test-model",
+                "choices": [{"message": {"content": "测试回答"}}],
+                "citations": [],
+            },
+        ),
+    ],
+)
+def test_official_protocol_collectors_do_not_invent_citations(
+    settings, monkeypatch, code, payload
+):
+    settings = replace(
+        settings,
+        openai_api_key="test-key",
+        gemini_api_key="test-key",
+        perplexity_api_key="test-key",
+    )
+
+    def handler(request):
+        assert "测试问题" in request.content.decode()
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(
+        providers.httpx,
+        "Client",
+        lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(handler), **kw),
+    )
+    task = Task()
+    task.intent = Intent(question_text="测试问题", intent_type="test")
+    result = get_collector(code, settings).collect(task)
+    assert (
+        result.raw_answer == "测试回答"
+        and result.citation_urls == []
+        and result.source == "official_api"
+    )
+
+
+def test_unknown_collector_never_falls_back(settings):
+    with pytest.raises(ProviderError, match="unsupported_platform"):
+        get_collector("unknown", settings)

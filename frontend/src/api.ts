@@ -1,100 +1,163 @@
-// 真实 API 层：所有数据来自 /api/v1（vite proxy -> 8000 端口），无任何前端假数据。
-export type AnyObj = Record<string, any>
+export type AnyObj = Record<string, any>;
+export type User = {
+  id: number;
+  username: string;
+  role: "admin" | "operator" | "viewer";
+  enabled: boolean;
+};
+export type Session = { user: User; csrf_token: string };
+export type Page<T = AnyObj> = {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+export type Filters = {
+  brand_id: string;
+  product_id: string;
+  platform: string;
+  date_from: string;
+  date_to: string;
+};
+export type Meta = {
+  brands: AnyObj[];
+  products: AnyObj[];
+  assets: AnyObj[];
+  intents: AnyObj[];
+  platforms: AnyObj[];
+};
+
+let csrf = "";
+export const setSession = (session: Session | null) => {
+  csrf = session?.csrf_token ?? "";
+};
 
 export class ApiError extends Error {
-  status: number
-  code?: string
-  detail?: unknown
-  constructor(status: number, message: string, code?: string, detail?: unknown) {
-    super(message)
-    this.status = status
-    this.code = code
-    this.detail = detail
+  constructor(
+    public status: number,
+    message: string,
+    public code?: string,
+    public detail?: unknown,
+  ) {
+    super(message);
   }
 }
 
-const BASE = '/api/v1'
+export function qs(params: Record<string, string | number | null | undefined>) {
+  const values = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== "" && value !== null && value !== undefined)
+      values.set(key, String(value));
+  });
+  return values.size ? `?${values}` : "";
+}
 
-async function request<T = any>(path: string, init: RequestInit = {}): Promise<T> {
-  let res: Response
+async function request<T = AnyObj>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 20_000);
   try {
-    res = await fetch(`${BASE}${path}`, {
+    const headers = new Headers(init.headers);
+    if (init.body && !(init.body instanceof FormData))
+      headers.set("Content-Type", "application/json");
+    if (init.method && init.method !== "GET") headers.set("X-CSRF-Token", csrf);
+    const response = await fetch(`/api/v1${path}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
-    })
-  } catch {
-    throw new ApiError(0, '无法连接后端服务（/api/v1）。请确认后端已启动在 8000 端口 后重试。')
+      headers,
+      credentials: "same-origin",
+      signal: controller.signal,
+    });
+    const text = await response.text();
+    let data: AnyObj = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      throw new ApiError(response.status, "服务返回了无效响应");
+    }
+    if (!response.ok) {
+      if (response.status === 401 && path !== "/auth/login")
+        window.dispatchEvent(new Event("session-expired"));
+      throw new ApiError(
+        response.status,
+        data.message || `请求失败（${response.status}）`,
+        data.code,
+        data.detail,
+      );
+    }
+    return data as T;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(
+      0,
+      controller.signal.aborted
+        ? "请求超时，操作可能已提交，请到执行记录核对后再重试"
+        : "无法连接后端服务",
+    );
+  } finally {
+    window.clearTimeout(timer);
   }
-  const text = await res.text()
-  let data: any = null
-  try { data = text ? JSON.parse(text) : null } catch { data = text }
-  if (!res.ok) {
-    const msg = data?.message || data?.detail?.message || (typeof data?.detail === 'string' ? data.detail : null) || `请求失败（HTTP ${res.status}）`
-    throw new ApiError(res.status, msg, data?.code, data?.detail ?? data)
-  }
-  return data as T
 }
 
-function qs(params: Record<string, string | number | undefined | null>): string {
-  const u = new URLSearchParams()
-  Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') u.set(k, String(v)) })
-  const s = u.toString()
-  return s ? `?${s}` : ''
-}
-
-const idem = () => ({ 'Idempotency-Key': crypto.randomUUID() })
-
-export interface Filters {
-  brand_id: string
-  product_id: string
-  platform: string
-  date_from: string
-  date_to: string
-}
-
+const post = (path: string, body: AnyObj = {}) =>
+  request(path, {
+    method: "POST",
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+    body: JSON.stringify(body),
+  });
 export const api = {
-  health: () => request('/health'),
-  overview: (f: Filters) => request(`/overview${qs({ ...f })}`),
-  tasks: (f: Filters, extra: Record<string, string | number | undefined>) =>
-    request(`/tasks${qs({ ...f, ...extra })}`),
-  task: (id: string | number) => request(`/tasks/${encodeURIComponent(String(id))}`),
-  incidents: (extra: Record<string, string | number | undefined>) => request(`/incidents${qs(extra)}`),
-  // 可选的筛选元数据接口：后端若提供则用，不提供则静默降级为从任务列表推导
-  optional: async (path: string): Promise<any | null> => {
-    try { return await request(path) } catch { return null }
+  me: () => request<Session>("/auth/me"),
+  login: (username: string, password: string) =>
+    request<Session>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    }),
+  logout: () => post("/auth/logout"),
+  health: () => request("/health"),
+  meta: () => request<Meta>("/meta"),
+  settings: () => request("/settings"),
+  overview: (filters: Filters) => request(`/overview${qs(filters)}`),
+  tasks: (filters: Filters, extra: Record<string, string | number>) =>
+    request<Page>(`/tasks${qs({ ...filters, ...extra })}`),
+  task: (id: string) => request(`/tasks/${encodeURIComponent(id)}`),
+  save: (entity: string, data: AnyObj, id?: number) =>
+    request(`/${entity}${id ? `/${id}` : ""}`, {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(data),
+    }),
+  connector: (code: string, enabled: boolean) =>
+    request(`/connectors/${encodeURIComponent(code)}`, {
+      method: "PUT",
+      body: JSON.stringify({ enabled }),
+    }),
+  plans: () => request<AnyObj[]>("/plans"),
+  executePlan: (id: number) => post(`/plans/${id}/execute`, { confirm: true }),
+  reanalyze: (id: number) => post(`/tasks/${id}/reanalyze`, { confirm: true }),
+  retry: (id: number) => post(`/tasks/${id}/retry`, { confirm: true }),
+  inspect: () => post("/inspections/run"),
+  incidents: (status: string, page: number, type = "") =>
+    request<Page>(`/incidents${qs({ status, page, type, page_size: 20 })}`),
+  resolve: (id: number, action: string) =>
+    post(`/incidents/${id}/resolve`, { action }),
+  jobs: (page: number, status: string) =>
+    request<Page>(`/jobs${qs({ page, status, page_size: 20 })}`),
+  retryJob: (id: string) =>
+    post(`/jobs/${encodeURIComponent(id)}/retry`, { confirm: true }),
+  audits: (page: number) =>
+    request<Page>(`/audit-logs${qs({ page, page_size: 20 })}`),
+  users: () => request<User[]>("/users"),
+  upload: (file: File, preview: boolean, analyze = false) => {
+    const body = new FormData();
+    body.set("file", file);
+    if (!preview) {
+      body.set("confirm", "true");
+      body.set("analyze", String(analyze));
+    }
+    return request(preview ? "/imports/preview" : "/imports", {
+      method: "POST",
+      headers: { "Idempotency-Key": crypto.randomUUID() },
+      body,
+    });
   },
-  importSeed: () => request('/imports/seed', { method: 'POST', headers: idem(), body: '{}' }),
-  runInspection: (asOf?: string) =>
-    request('/inspections/run', { method: 'POST', headers: idem(), body: JSON.stringify(asOf ? { as_of: asOf } : {}) }),
-  reanalyze: (id: string | number, mode: string) =>
-    request(`/tasks/${encodeURIComponent(String(id))}/reanalyze`, { method: 'POST', headers: idem(), body: JSON.stringify({ mode }) }),
-  retryTask: (id: string | number) =>
-    request(`/tasks/${encodeURIComponent(String(id))}/retry`, { method: 'POST', headers: idem(), body: '{}' }),
-  resolveIncident: (id: string | number, action: string) =>
-    request(`/incidents/${encodeURIComponent(String(id))}/resolve`, { method: 'POST', headers: idem(), body: JSON.stringify({ action }) }),
-  job: (jobId: string | number) => request(`/jobs/${encodeURIComponent(String(jobId))}`),
-}
-
-/** 若响应是异步 job（202 + job_id），轮询到终态；同步响应直接返回。 */
-export async function waitForJob(
-  resp: any,
-  onProgress?: (job: any) => void,
-  timeoutMs = 120_000,
-): Promise<any> {
-  const jobId = resp?.job_id ?? resp?.job?.id
-  const status = resp?.status ?? resp?.job?.status
-  if (!jobId || status === 'succeeded' || status === 'failed' || status === undefined && !resp?.job_id) {
-    if (status === 'failed') throw new ApiError(500, resp?.error || '任务执行失败', undefined, resp)
-    return resp
-  }
-  const start = Date.now()
-  for (;;) {
-    if (Date.now() - start > timeoutMs) throw new ApiError(408, `等待任务 ${jobId} 超时，可稍后刷新查看状态`, undefined, resp)
-    await new Promise((r) => setTimeout(r, 900))
-    const job = await api.job(jobId)
-    onProgress?.(job)
-    const s = job?.status
-    if (s === 'succeeded' || s === 'completed' || s === 'done') return job
-    if (s === 'failed' || s === 'error') throw new ApiError(500, job?.error || job?.message || `任务 ${jobId} 执行失败`, undefined, job)
-  }
-}
+};

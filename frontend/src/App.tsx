@@ -1,676 +1,1907 @@
-import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
-import { api, waitForJob, ApiError, type Filters } from './api'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useReactTable, getCoreRowModel, getSortedRowModel, flexRender, type ColumnDef, type SortingState } from '@tanstack/react-table'
-const FunnelChart = lazy(() => import('./components/charts').then((m) => ({ default: m.FunnelChart })))
-const PlatformChart = lazy(() => import('./components/charts').then((m) => ({ default: m.PlatformChart })))
-import { LayoutDashboard, ListTodo, TriangleAlert, DatabaseZap, ScanSearch, RefreshCw, ArrowLeft, ArrowUpDown, CircleCheck } from 'lucide-react'
-import { Button, Badge, FilterSelect, Progress, Skeleton } from './components/ui'
+import {
+  useEffect,
+  useState,
+  lazy,
+  Suspense,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+import {
+  LayoutDashboard,
+  ListTodo,
+  TriangleAlert,
+  Settings,
+  Database,
+  CalendarClock,
+  Upload,
+  History,
+  Shield,
+  RefreshCw,
+  LogOut,
+} from "lucide-react";
+import {
+  api,
+  ApiError,
+  qs,
+  setSession,
+  type AnyObj,
+  type Filters,
+  type Meta,
+  type Page,
+  type Session,
+} from "./api";
+import { Badge, Button, Skeleton } from "./components/ui";
+const FunnelChart = lazy(() =>
+  import("./components/charts").then((m) => ({ default: m.FunnelChart })),
+);
 
-/* ---------- 归一化工具：兼容后端字段别名，值一律来自 API ---------- */
-const pick = (o: any, ...keys: string[]) => {
-  for (const k of keys) if (o?.[k] !== undefined && o?.[k] !== null) return o[k]
-  return undefined
+const blankFilters: Filters = {
+  brand_id: "",
+  product_id: "",
+  platform: "",
+  date_from: "",
+  date_to: "",
+};
+const labels: Record<string, string> = {
+  pending: "未执行",
+  running: "执行中",
+  collected: "已采集",
+  collect_failed: "采集失败",
+  stuck: "卡住",
+  not_started: "未分析",
+  analyzing: "分析中",
+  analyzed: "已分析",
+  analysis_failed: "分析失败",
+  evidence_invalid: "证据无效",
+  queued: "排队中",
+  succeeded: "完成",
+  failed: "失败",
+  official_api: "官方 API",
+  imported: "用户导入（来源自述）",
+  missing: "漏采",
+  overdue: "逾期",
+  evidence_mismatch: "证据不一致",
+  analysis_missing: "缺少分析",
+  duplicate_attempt: "重复执行",
+  snapshot_mismatch: "快照差错",
+  admin: "管理员",
+  operator: "操作员",
+  viewer: "只读",
+};
+const pct = (value: number | null | undefined) =>
+  value == null ? "—" : `${(value * 100).toFixed(2)}%`;
+const when = (value?: string) =>
+  value
+    ? new Date(
+        value.endsWith("Z") || /[+-]\d\d:\d\d$/.test(value)
+          ? value
+          : `${value}Z`,
+      ).toLocaleString("zh-CN", { hour12: false })
+    : "—";
+function State({ value }: { value: string }) {
+  return (
+    <Badge
+      tone={
+        [
+          "failed",
+          "collect_failed",
+          "analysis_failed",
+          "evidence_invalid",
+          "overdue",
+        ].includes(value)
+          ? "red"
+          : ["collected", "analyzed", "succeeded"].includes(value)
+            ? "green"
+            : "gray"
+      }
+    >
+      {labels[value] ?? value}
+    </Badge>
+  );
 }
-const num = (v: any): number | null => (v === undefined || v === null || v === '' || isNaN(Number(v)) ? null : Number(v))
-const arr = (v: any): any[] => (Array.isArray(v) ? v : v ? [v] : [])
-const listOf = (d: any): any[] =>
-  Array.isArray(d) ? d : arr(pick(d, 'items', 'tasks', 'incidents', 'results', 'data', 'records'))
-const flagsOf = (t: any): string[] => {
-  const f = pick(t, 'health_flags', 'healthFlags', 'flags')
-  if (Array.isArray(f)) return f.map(String)
-  if (typeof f === 'string' && f) { try { const p = JSON.parse(f); return Array.isArray(p) ? p.map(String) : [f] } catch { return f.split(',').filter(Boolean) } }
-  return []
+function Empty({ children }: { children: ReactNode }) {
+  return (
+    <div className="card empty">
+      <p>{children}</p>
+    </div>
+  );
 }
-const pct = (v: any): string => {
-  const n = num(v)
-  if (n === null) return '—'
-  return `${(n <= 1 ? n * 100 : n).toFixed(2)}%`
+function Pager({
+  data,
+  page,
+  setPage,
+}: {
+  data?: Page;
+  page: number;
+  setPage: (page: number) => void;
+}) {
+  return (
+    <div className="pager">
+      <Button
+        variant="secondary"
+        disabled={page <= 1}
+        onClick={() => setPage(page - 1)}
+      >
+        上一页
+      </Button>
+      <span>
+        第 {page} 页 / 共 {Math.max(1, Math.ceil((data?.total ?? 0) / 20))} 页 ·{" "}
+        {data?.total ?? 0} 条
+      </span>
+      <Button
+        variant="secondary"
+        disabled={!data || page * 20 >= data.total}
+        onClick={() => setPage(page + 1)}
+      >
+        下一页
+      </Button>
+    </div>
+  );
 }
-const fmtTime = (v: any) => (v ? String(v).replace('T', ' ').slice(0, 19) : '—')
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
-const DETAIL_TEXT: Record<string,string> = {
-  'no attempt for expected task':'应有任务尚无任何执行记录',
-  'connector timeout':'连接器超时',
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="form-field">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
 }
-const humanDetail = (detail:any):string => {
-  if(!detail) return '—'
-  let d=detail
-  if(typeof d==='string'){ try{d=JSON.parse(d)}catch{return DETAIL_TEXT[d]??d} }
-  if(typeof d!=='object') return String(d)
-  const parts:string[]=[]
-  if(d.reason) parts.push(DETAIL_TEXT[String(d.reason)]??String(d.reason))
-  if(d.deadline) parts.push(`交付截止 ${String(d.deadline).replace('T',' ').slice(0,16)}`)
-  if(d.delivery_risk!==undefined) parts.push(d.delivery_risk?'已构成交付风险':'尚未构成交付风险')
-  Object.entries(d).forEach(([k,v])=>{ if(!['reason','deadline','delivery_risk'].includes(k)) parts.push(`${k}：${String(v)}`) })
-  return parts.join('；')||'—'
+function FormSelect({
+  value,
+  onChange,
+  options,
+  label,
+  required = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: AnyObj[];
+  label: string;
+  required?: boolean;
+}) {
+  return (
+    <select
+      aria-label={label}
+      required={required}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">{required ? "请选择" : "全部"}</option>
+      {options.map((row) => (
+        <option value={row.code ?? row.id} key={row.code ?? row.id}>
+          {row.name ?? row.question_text}
+        </option>
+      ))}
+    </select>
+  );
 }
-
-const PLATFORMS = [
-  { value: 'chatgpt', label: 'ChatGPT' },
-  { value: 'gemini', label: 'Gemini' },
-  { value: 'perplexity', label: 'Perplexity' },
-]
-const EXEC_LABEL: Record<string, string> = { pending: '未执行', running: '执行中', collected: '已采集', collect_failed: '采集失败', stuck: '卡住' }
-const ANA_LABEL: Record<string, string> = { not_started: '未分析', analyzing: '分析中', analyzed: '已分析', analysis_failed: '分析失败', evidence_invalid: '证据无效' }
-const FLAG_LABEL: Record<string, string> = {
-  missing: '缺失', collect_failed: '采集失败', analysis_failed: '分析失败', analysis_missing: '未分析',
-  stuck: '卡住', duplicate_attempt: '重复执行', evidence_mismatch: '证据不一致',
-  snapshot_mismatch: '快照差错', overdue: '逾期风险',
+function Evidence({ raw, evidence }: { raw: string; evidence: string }) {
+  const indexes: number[] = [];
+  for (let i = 0; i < raw.length; i++) if (!/\s/.test(raw[i])) indexes.push(i);
+  const needle = evidence.replace(/\s/g, "");
+  const at = needle
+    ? indexes
+        .map((i) => raw[i])
+        .join("")
+        .indexOf(needle)
+    : -1;
+  if (at < 0) return <pre className="raw-answer">{raw}</pre>;
+  const start = indexes[at],
+    end = indexes[at + needle.length - 1] + 1;
+  return (
+    <pre className="raw-answer">
+      {raw.slice(0, start)}
+      <mark>{raw.slice(start, end)}</mark>
+      {raw.slice(end)}
+    </pre>
+  );
 }
-const ACTION_LABEL: Record<string, string> = {
-  retry_collect: '补采重试', reparse: '重新解析', mark_invalid: '标记无效', resync_snapshot: '重同步快照',
-}
-const defaultAction = (type: string) =>
-  type === 'snapshot_mismatch' ? 'resync_snapshot'
-  : ['analysis_failed', 'evidence_mismatch', 'analysis_missing'].includes(type) ? 'reparse'
-  : 'retry_collect'
-
-type View = 'overview' | 'tasks' | 'incidents' | 'detail'
 
 export default function App() {
-  const [view, setView] = useState<View>('overview')
-  const [filters, setFilters] = useState<Filters>({ brand_id: '', product_id: '', platform: '', date_from: '', date_to: '' })
-  const queryClient = useQueryClient()
-  const [tasks, setTasks] = useState<any[]>([])
-  const [taskTotal, setTaskTotal] = useState<number | null>(null)
-  const [page, setPage] = useState(1)
-  const [taskExtra, setTaskExtra] = useState({ execution_status: '', analysis_status: '', health_flag: '' })
-  const [detail, setDetail] = useState<any>(null)
-  const [detailId, setDetailId] = useState<string | number | null>(null)
-  const [incidents, setIncidents] = useState<any[]>([])
-  const [incFilter, setIncFilter] = useState({ status: 'open', type: '' })
-  const [meta, setMeta] = useState<{ brands: any[]; products: any[] }>({ brands: [], products: [] })
-  const [loading, setLoading] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState('')
-  const [progress, setProgress] = useState('')
-  const [toasts, setToasts] = useState<{ id: number; text: string; kind: 'ok' | 'err' }[]>([])
-  const [mode, setMode] = useState('mock')
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [lastResolution, setLastResolution] = useState<any>(null)
-  const toastId = useRef(0)
-
-  const toast = useCallback((text: string, kind: 'ok' | 'err' = 'ok') => {
-    const id = ++toastId.current
-    setToasts((t) => [...t, { id, text, kind }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000)
-  }, [])
-
-  // TanStack Query：总览/健康由 query 缓存管理，筛选变化自动重取，写操作后 invalidate
-  const overviewQ = useQuery({ queryKey: ['overview', filters], queryFn: () => api.overview(filters) })
-  const overview = overviewQ.data ?? null
-  const healthQ = useQuery({ queryKey: ['health'], queryFn: () => api.health(), retry: 0 })
-  const health = healthQ.data ?? null
-  const loadOverview = useCallback(async (_f: Filters) => {
-    await queryClient.invalidateQueries({ queryKey: ['overview'] })
-    return overviewQ.data
-  }, [queryClient, overviewQ.data])
-
-  const loadTasks = useCallback(async (f: Filters, extra = taskExtra, p = page) => {
-    const d = await api.tasks(f, { ...extra, page: p, page_size: 20 })
-    const items = listOf(d)
-    setTasks(items)
-    setTaskTotal(num(pick(d, 'total', 'count', 'total_count')) ?? items.length)
-    // 从真实任务行推导品牌/产品选项（后端未提供元数据接口时）
-    const bMap = new Map<string, any>(); const pMap = new Map<string, any>()
-    items.forEach((t) => {
-      const bid = pick(t, 'brand_id') ?? t.brand?.id; const bname = pick(t, 'brand_name') ?? t.brand?.name
-      if (bid !== undefined && bname) bMap.set(String(bid), { id: bid, name: bname })
-      const pid = pick(t, 'product_id') ?? t.product?.id; const pname = pick(t, 'product_name') ?? t.product?.name
-      if (pid !== undefined && pname) pMap.set(String(pid), { id: pid, name: pname })
-    })
-    if (bMap.size || pMap.size) setMeta((m) => ({
-      brands: m.brands.length ? m.brands : [...bMap.values()],
-      products: m.products.length ? m.products : [...pMap.values()],
-    }))
-    return d
-  }, [taskExtra, page])
-
-  const loadIncidents = useCallback(async (flt = incFilter) => {
-    const d = await api.incidents({ status: flt.status || undefined, type: flt.type || undefined, incident_type: flt.type || undefined, page: 1, page_size: 100 })
-    setIncidents(listOf(d))
-    return d
-  }, [incFilter])
-
-  const refreshAll = useCallback(async (f = filters) => {
-    setError('')
-    const results = await Promise.allSettled([loadOverview(f), loadTasks(f), loadIncidents()])
-    const failed = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[]
-    if (failed.length === results.length) setError(errMsg(failed[0].reason))
-    else if (failed.length) toast(`部分数据加载失败：${errMsg(failed[0].reason)}`, 'err')
-  }, [filters, loadOverview, loadTasks, loadIncidents, toast])
-
+  const cache = useQueryClient();
+  const sessionQ = useQuery({
+    queryKey: ["session"],
+    queryFn: async () => {
+      const session = await api.me();
+      setSession(session);
+      return session;
+    },
+    retry: false,
+  });
   useEffect(() => {
-    setLoading('init')
-    // 可选元数据接口（存在才用）
-    ;(async () => {
-      const all = await api.optional('/tasks?page=1&page_size=200')
-      const items = listOf(all)
-      const bMap = new Map<string, any>(); const pMap = new Map<string, any>()
-      items.forEach((t: any) => {
-        if (t.brand_id !== undefined && t.brand_name) bMap.set(String(t.brand_id), { id: t.brand_id, name: t.brand_name })
-        if (t.product_id != null && t.product_name) pMap.set(String(t.product_id), { id: t.product_id, name: t.product_name })
-      })
-      if (bMap.size || pMap.size) setMeta((m) => ({
-        brands: m.brands.length ? m.brands : [...bMap.values()],
-        products: m.products.length ? m.products : [...pMap.values()],
-      }))
-    })()
-    refreshAll().finally(() => setLoading(''))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const expire = () => {
+      setSession(null);
+      cache.setQueryData(["session"], null);
+      cache.removeQueries({
+        predicate: (query) => query.queryKey[0] !== "session",
+      });
+    };
+    window.addEventListener("session-expired", expire);
+    return () => window.removeEventListener("session-expired", expire);
+  }, [cache]);
+  if (sessionQ.isPending)
+    return (
+      <div className="login-shell">
+        <Skeleton className="h-20 w-80" />
+      </div>
+    );
+  if (!sessionQ.data)
+    return (
+      <Login
+        onLogin={(session) => {
+          setSession(session);
+          cache.setQueryData(["session"], session);
+        }}
+        connectionError={
+          sessionQ.error instanceof ApiError && sessionQ.error.status !== 401
+            ? sessionQ.error.message
+            : ""
+        }
+      />
+    );
+  return <Workbench session={sessionQ.data} />;
+}
 
-  const applyFilters = async (f: Filters) => {
-    setFilters(f); setPage(1); setLoading('filter')
-    try { await Promise.all([loadOverview(f), loadTasks(f, taskExtra, 1)]) }
-    catch (e) { setError(errMsg(e)) } finally { setLoading('') }
-  }
-
-  /** 通用写操作：防重复点击 + job 轮询 + 完成后刷新真实数据 */
-  const runAction = async (key: string, label: string, fn: () => Promise<any>, after?: (result: any) => Promise<void>) => {
-    if (busy) return
-    setBusy(key); setProgress('')
+function Login({
+  onLogin,
+  connectionError,
+}: {
+  onLogin: (session: Session) => void;
+  connectionError: string;
+}) {
+  const [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    const data = new FormData(event.currentTarget);
     try {
-      const resp = await fn()
-      const result = await waitForJob(resp, (job) => {
-        const p = pick(job, 'progress')
-        setProgress(`${label}进行中${p !== undefined ? `（进度 ${typeof p === 'number' && p <= 1 ? Math.round(p * 100) + '%' : p + '%'}）` : ''}…`)
-      })
-      toast(`${label}完成`)
-      if (after) await after(result); else await refreshAll()
-      return result
+      onLogin(
+        await api.login(
+          String(data.get("username")),
+          String(data.get("password")),
+        ),
+      );
     } catch (e) {
-      const jobNote = e instanceof ApiError && e.detail ? '' : ''
-      toast(`${label}失败：${errMsg(e)}${jobNote}`, 'err')
-      setError(`${label}失败：${errMsg(e)}`)
-    } finally { setBusy(''); setProgress('') }
-  }
-
-  const openDetail = async (id: string | number) => {
-    setDetailId(id); setView('detail'); setLoading('detail'); setError('')
-    try { setDetail(await api.task(id)) }
-    catch (e) { setError(`加载任务详情失败：${errMsg(e)}`); setDetail(null) }
-    finally { setLoading('') }
-  }
-
-  /* ---------- 总览归一化 ---------- */
-  const m = overview?.metrics ?? overview ?? {}
-  const expected = num(pick(m, 'expected', 'expected_tasks', 'expected_count', 'total_expected'))
-  const validDone = num(pick(m, 'valid_done', 'valid_completed', 'completed', 'done'))
-  const abnormal = num(pick(m, 'abnormal', 'abnormal_tasks', 'abnormal_count'))
-  const byPlatform: any[] = arr(pick(overview, 'by_platform', 'platform_breakdown', 'platforms', 'byPlatform') ?? pick(m, 'by_platform', 'platform_breakdown'))
-
-  useEffect(() => {
-    if (!overview) return
-    const brands = arr(pick(overview, 'brands') ?? pick(overview, 'by_brand')).map((b: any) => ({ id: b.brand_id ?? b.id, name: b.brand_name ?? b.name }))
-    const products = arr(pick(overview, 'products') ?? pick(overview?.filters, 'products'))
-    if (brands.length || products.length) setMeta((m) => ({ brands: brands.length ? brands : m.brands, products: products.length ? products : m.products }))
-  }, [overview])
-  const detailNorm = useMemo(() => {
-    if (!detail) return null
-    const t = detail.task ?? detail
-    const collection = pick(detail, 'collection', 'collection_record') ?? pick(t, 'collection', 'collection_record') ?? {}
-    const attempts = arr(pick(detail, 'attempts', 'attempt_history') ?? pick(t, 'attempts'))
-    const currentAttempt = attempts.find((a) => String(a.id) === String(pick(t, 'current_attempt_id'))) ?? attempts[attempts.length - 1]
-    const raw = pick(detail, 'raw_answer') ?? pick(t, 'raw_answer') ?? pick(collection, 'raw_answer') ?? pick(currentAttempt, 'raw_answer') ?? pick(currentAttempt?.collection_record, 'raw_answer')
-    const analysis = pick(detail, 'current_analysis', 'analysis', 'latest_analysis') ?? pick(t, 'current_analysis', 'analysis')
-    const analyses = arr(pick(detail, 'analyses', 'analysis_history', 'analysis_results') ?? pick(t, 'analyses', 'analysis_results'))
-    const incs = arr(pick(detail, 'incidents') ?? pick(t, 'incidents'))
-    return { t, collection, attempts, raw, analysis, analyses: analyses.length ? analyses : analysis ? [analysis] : [], incs }
-  }, [detail])
-
-  const renderHighlighted = (raw: string, evidence?: string) => {
-    if (!evidence) return <>{raw}</>
-    const idx = raw.indexOf(evidence)
-    if (idx < 0) return <>{raw}<div className="warn-note">⚠ 证据原文未在原始回答中找到逐字子串（证据不一致），已按后端校验状态展示。</div></>
-    return <>{raw.slice(0, idx)}<mark>{evidence}</mark>{raw.slice(idx + evidence.length)}</>
-  }
-
-  const badge = (kind: string, value?: string) => {
-    if (!value) return <Badge>—</Badge>
-    const label = kind === 'exec' ? EXEC_LABEL[value] : kind === 'ana' ? ANA_LABEL[value] : FLAG_LABEL[value]
-    const cls = ['collected', 'analyzed'].includes(value) ? 'green'
-      : ['collect_failed', 'analysis_failed', 'evidence_invalid', 'stuck'].includes(value) || kind === 'flag' ? 'red'
-      : ['running', 'analyzing'].includes(value) ? 'blue' : 'gray'
-    return <Badge tone={cls as any} title={value}>{label ?? value}</Badge>
-  }
-
-  const filterBar = (
-    <div className="card filter-bar">
-      <label>品牌
-        <FilterSelect ariaLabel="品牌" value={filters.brand_id} onChange={(v) => applyFilters({ ...filters, brand_id: v })}
-          options={[{ value: '', label: '全部品牌' }, ...meta.brands.map((b: any) => ({ value: String(b.id ?? b.brand_id), label: String(b.name ?? b.brand_name) }))]} />
-      </label>
-      <label>产品
-        <FilterSelect ariaLabel="产品" value={filters.product_id} onChange={(v) => applyFilters({ ...filters, product_id: v })}
-          options={[{ value: '', label: '全部产品' }, ...meta.products.map((p: any) => ({ value: String(p.id ?? p.product_id), label: String(p.name ?? p.product_name) }))]} />
-      </label>
-      <label>AI 平台
-        <FilterSelect ariaLabel="AI 平台" value={filters.platform} onChange={(v) => applyFilters({ ...filters, platform: v })}
-          options={[{ value: '', label: '全部平台' }, ...PLATFORMS]} />
-      </label>
-      <label>起始日期<input type="date" value={filters.date_from} onChange={(e) => applyFilters({ ...filters, date_from: e.target.value })} /></label>
-      <label>结束日期<input type="date" value={filters.date_to} onChange={(e) => applyFilters({ ...filters, date_to: e.target.value })} /></label>
-      {(filters.brand_id || filters.product_id || filters.platform || filters.date_from || filters.date_to) && (
-        <button className="btn ghost" onClick={() => applyFilters({ brand_id: '', product_id: '', platform: '', date_from: '', date_to: '' })}>清除筛选</button>
-      )}
-      {loading === 'filter' && <span className="muted">加载中…</span>}
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="login-shell">
+      <div className="login-card card">
+        <div className="brand">
+          <div className="seal">巡</div>
+          <div>
+            <h1>AI 数据工作台</h1>
+            <p className="subtitle">真实采集 · 证据追溯 · 团队协作</p>
+          </div>
+        </div>
+        <h2>登录工作台</h2>
+        <p className="muted">
+          使用团队管理员分配的账号，不提供演示账号或默认密码。
+        </p>
+        <form onSubmit={submit}>
+          <Field label="账号">
+            <input
+              name="username"
+              required
+              autoComplete="username"
+              maxLength={80}
+            />
+          </Field>
+          <Field label="密码">
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              maxLength={256}
+            />
+          </Field>
+          {(error || connectionError) && (
+            <p role="alert" className="error-text">
+              {error || connectionError}
+            </p>
+          )}
+          <Button type="submit" disabled={busy}>
+            {busy ? "登录中…" : "登录"}
+          </Button>
+        </form>
+        <p className="small muted">
+          首次部署请按开发文档执行{" "}
+          <code>python -m app.cli create-admin --username 你的账号</code>
+          ，密码仅在终端输入。
+        </p>
+      </div>
     </div>
-  )
+  );
+}
 
-  const navItems: [View, string, any][] = [['overview', '总览', LayoutDashboard], ['tasks', '任务列表', ListTodo], ['incidents', '异常中心', TriangleAlert]]
-  const completionRatio = (() => { const v = num(pick(m, 'completion_rate')); return v === null ? 0 : v <= 1 ? v : v / 100 })()
-  const funnel = [
-    ['应有任务', expected], ['已执行', num(pick(m, 'executed', 'executed_count'))],
-    ['已采集', num(pick(m, 'collected', 'collected_count'))], ['已分析', num(pick(m, 'analyzed', 'analyzed_count'))],
-    ['有效完成', validDone],
-  ] as [string, number | null][]
-
-  /* TanStack Table：任务列表列定义（服务端分页，当前页内可排序） */
-  const taskColumns = useMemo<ColumnDef<any>[]>(() => [
-    { id: 'task_key', header: '业务键', accessorFn: (t: any) => String(pick(t, 'task_key') ?? pick(t, 'id', 'task_id') ?? '—'),
-      cell: ({ getValue }: any) => <span className="mono small">{String(getValue())}</span> },
-    { id: 'asset', header: '资产', accessorFn: (t: any) => String(pick(t, 'asset_name') ?? t.asset?.name ?? pick(t, 'product_name', 'brand_name') ?? '—') },
-    { id: 'platform', header: '平台', accessorFn: (t: any) => String(pick(t, 'platform_name', 'platform', 'platform_code') ?? t.platform?.name ?? '—') },
-    { id: 'date', header: '业务日期', accessorFn: (t: any) => String(pick(t, 'business_date', 'date') ?? '—').slice(0, 10) },
-    { id: 'question', header: '用户提问', accessorFn: (t: any) => String(pick(t, 'question', 'question_text') ?? t.intent?.question_text ?? '—'),
-      cell: ({ getValue }: any) => <span className="question">{String(getValue())}</span> },
-    { id: 'exec', header: '执行', accessorFn: (t: any) => pick(t, 'execution_status'), cell: ({ getValue }: any) => badge('exec', getValue() as string) },
-    { id: 'ana', header: '分析', accessorFn: (t: any) => pick(t, 'analysis_status'), cell: ({ getValue }: any) => badge('ana', getValue() as string) },
-    { id: 'flags', header: '健康标记', enableSorting: false, accessorFn: (t: any) => flagsOf(t),
-      cell: ({ getValue }: any) => { const f = getValue() as string[]; return f.length ? <>{f.map((x) => <span key={x}>{badge('flag', x)} </span>)}</> : <span className="muted">无</span> } },
-    { id: 'attempts', header: '尝试', accessorFn: (t: any) => num(pick(t, 'attempt_count', 'attempts_count', 'attempts')) ?? arr(t.attempts).length },
-    { id: 'failure', header: '最近失败原因', enableSorting: false, accessorFn: (t: any) => String(pick(t, 'last_failure_reason', 'latest_failure_reason', 'failure_reason') ?? '—'),
-      cell: ({ getValue }: any) => <span className="small">{String(getValue())}</span> },
-  ], [])
-  const taskTable = useReactTable({ data: tasks, columns: taskColumns, state: { sorting }, onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel() })
-
+type Actions = {
+  operate: boolean;
+  admin: boolean;
+  act: (fn: () => Promise<any>, job?: boolean) => Promise<any>;
+  busy: boolean;
+};
+function Workbench({ session }: { session: Session }) {
+  const cache = useQueryClient(),
+    navigate = useNavigate();
+  const [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState(false);
+  const metaQ = useQuery({ queryKey: ["meta"], queryFn: api.meta });
+  const settingsQ = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+  const healthQ = useQuery({
+    queryKey: ["health"],
+    queryFn: api.health,
+    refetchInterval: 15_000,
+  });
+  const act = async (fn: () => Promise<any>, job = false) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await fn();
+      await cache.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== "session",
+      });
+      if (job && result.job_id) {
+        setNotice(`已提交 ${result.job_id}；实际结果请查看执行记录`);
+        navigate("/jobs");
+      } else setNotice("操作已完成");
+      return result;
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const actions: Actions = {
+    operate: session.user.role !== "viewer",
+    admin: session.user.role === "admin",
+    act,
+    busy,
+  };
+  const nav = [
+    ["/", "监测总览", LayoutDashboard],
+    ["/tasks", "任务列表", ListTodo],
+    ["/incidents", "异常中心", TriangleAlert],
+    ["/manage", "资产与问题", Database],
+    ["/plans", "监测计划", CalendarClock],
+    ["/imports", "真实数据导入", Upload],
+    ["/settings", "平台配置", Settings],
+    ["/jobs", "执行记录", History],
+    ["/audit", "审计日志", Shield],
+    ...(actions.admin ? [["/users", "团队账号", Shield]] : []),
+  ] as const;
+  const meta = metaQ.data;
+  const pageError =
+    error ||
+    (metaQ.error as Error)?.message ||
+    (settingsQ.error as Error)?.message;
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <div className="seal" aria-hidden="true">巡</div>
+          <div className="seal">巡</div>
           <div>
             <h1>AI 数据工作台</h1>
-            <p className="subtitle">采集 · 分析 · 巡检</p>
+            <p className="subtitle">真实数据 · 可验证 · 可恢复</p>
           </div>
         </div>
         <nav className="side-nav" aria-label="主导航">
-          {navItems.map(([v, label, NavIcon]) => (
-            <button key={v} className={view === v || (v === 'tasks' && view === 'detail') ? 'nav-item active' : 'nav-item'}
-              onClick={() => { setView(v); if (v === 'incidents') loadIncidents().catch((e) => setError(errMsg(e))) }}>
-              <NavIcon className="size-[18px]" strokeWidth={1.8} /><span>{label}</span>
-              {v === 'incidents' && abnormal !== null && abnormal > 0 && <span className="nav-count">{abnormal}</span>}
-            </button>
+          {nav.map(([path, title, Icon]) => (
+            <NavLink
+              key={path as string}
+              to={path as string}
+              end={path === "/"}
+              className={({ isActive }) =>
+                `nav-item ${isActive ? "active" : ""}`
+              }
+            >
+              <Icon />
+              <span>{title as string}</span>
+            </NavLink>
           ))}
         </nav>
-        <section className="principles" aria-label="工作台三条底线">
-          <div><b>状态正确</b><span>执行 / 分析 / 健康三维分离</span></div>
-          <div><b>证据追溯</b><span>结论回原文高亮核对</span></div>
-          <div><b>故障恢复</b><span>巡检逐条核对，修复留痕</span></div>
+        <section className="principles">
+          <div>
+            <b>{session.user.username}</b>
+            <span>{labels[session.user.role]}</span>
+          </div>
+          <div>
+            <b>数据来源必须可辨认</b>
+            <span>官方 API 不冒充网页端，导入来源由提交者声明。</span>
+          </div>
+          <Button
+            variant="ghost"
+            onClick={() =>
+              act(async () => {
+                await api.logout();
+                setSession(null);
+                cache.setQueryData(["session"], null);
+                cache.removeQueries({
+                  predicate: (query) => query.queryKey[0] !== "session",
+                });
+                navigate("/");
+              })
+            }
+          >
+            <LogOut />
+            退出登录
+          </Button>
         </section>
         <div className="health">
-          {health ? <span className="badge green"><i className="dot" />后端已连接{(health.analyzer_mode ?? health.mode) ? ` · ${String(health.analyzer_mode ?? health.mode)}` : ''}</span>
-            : <span className="badge red"><i className="dot" />后端未连接</span>}
+          <Badge tone={healthQ.data ? "green" : "red"}>
+            {healthQ.data
+              ? `后端已连接 · Worker ${healthQ.data.worker ? "在线" : "离线"}`
+              : "后端未连接"}
+          </Badge>
         </div>
       </aside>
-
       <div className="content">
-      <header className="topbar">
-        <div>
-          <h2 className="page-title">{view === 'overview' ? '监测总览' : view === 'tasks' ? '任务列表' : view === 'incidents' ? '异常中心' : '任务详情'}</h2>
-          <p className="page-sub">监测品牌与产品在各 AI 平台回答中的表现，每条结论都能回到原文核对。</p>
-        </div>
-        <div className="tab-actions">
-          <Button disabled={!!busy} onClick={() => runAction('import', '加载测试数据', () => api.importSeed())}>
-            <DatabaseZap />{busy === 'import' ? '加载中…' : '加载测试数据'}
+        <header className="topbar">
+          <div>
+            <h2 className="page-title">
+              {(nav.find(
+                ([path]) => path === window.location.pathname,
+              )?.[1] as string) ?? "任务详情"}
+            </h2>
+            <p className="page-sub">
+              真实原文与真实模型分析；状态、证据与每次操作均可追溯。
+            </p>
+          </div>
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => cache.invalidateQueries()}
+          >
+            <RefreshCw />
+            刷新
           </Button>
-          <Button variant="secondary" disabled={!!busy} onClick={() => runAction('inspect', '运行巡检', () => api.runInspection())}>
-            <ScanSearch />{busy === 'inspect' ? '巡检中…' : '运行巡检'}
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="刷新" disabled={!!busy} onClick={() => refreshAll()}><RefreshCw /></Button>
-        </div>
-      </header>
-
-      {progress && <div className="banner info">{progress}</div>}
-      {error && (
-        <div className="banner error">
-          <span>{error}</span>
-          <button className="btn ghost small" onClick={() => { setError(''); refreshAll() }}>重试</button>
-          <button className="btn ghost small" onClick={() => setError('')}>关闭</button>
-        </div>
-      )}
-
-      {view === 'overview' && (
-        <main>
-          {filterBar}
-          {(loading === 'init' || overviewQ.isLoading) && !overview ? <div className="card"><Skeleton className="h-6 w-40" /><div className="mt-4 grid grid-cols-3 gap-3"><Skeleton className="h-20" /><Skeleton className="h-20" /><Skeleton className="h-20" /></div><p className="muted small" style={{marginTop:12}}>正在从后端加载总览…</p></div> : (
-            <>
-              {expected === 0 && (
-                <div className="card empty">
-                  <p><b>当前筛选下没有应有任务。</b></p><p className="muted">尚未导入数据时，点击右上角「加载测试数据」；已导入则放宽品牌、平台或日期筛选。</p>
-                </div>
-              )}
-              <section className="metrics">
-                {[
-                  ['应有任务数', expected ?? '—', '资产 × 平台 × 日期'],
-                  ['有效完成数', validDone ?? '—', '采集 + 分析 + 证据校验通过'],
-                  ['异常任务数', abnormal ?? '—', '带健康标记，多标记计 1 条'],
-                  ['完成率', pct(pick(m, 'completion_rate')), '有效完成 / 应有任务'],
-                  ['提及率', validDone === 0 ? '—（无有效完成）' : pct(pick(m, 'mention_rate')), '提及数 / 有效完成数'],
-                  ['推荐率', validDone === 0 ? '—（无有效完成）' : pct(pick(m, 'recommended_rate')), '推荐数 / 有效完成数'],
-                ].map(([label, value, note]) => (
-                  <div className="card metric" key={label as string} data-label={label as string}>
-                    <div className="metric-label">{label}</div>
-                    <div className="metric-value">{value}</div>
-                    <div className="metric-note">{note}</div>
-                  </div>
-                ))}
-              </section>
-              <section className="chart-row">
-                <div className="card donut-card">
-                  <h2>完成率<span className="muted small">有效完成占应有任务的比例</span></h2>
-                  <div className="donut-wrap">
-                    <svg viewBox="0 0 120 120" className="donut" role="img" aria-label={`完成率 ${pct(pick(m, 'completion_rate'))}`}>
-                      <circle cx="60" cy="60" r="50" className="donut-bg" />
-                      <circle cx="60" cy="60" r="50" className="donut-fg" strokeDasharray={`${completionRatio * 314.16} 314.16`} />
-                    </svg>
-                    <div className="donut-center"><b>{pct(pick(m, 'completion_rate'))}</b><span>{validDone ?? '—'} / {expected ?? '—'} 有效完成</span></div>
-                  </div>
-                  <Progress value={completionRatio * 100} className="mt-3" /><p className="muted small">分母为应有任务；异常 {abnormal ?? '—'} 条待处理。</p>
-                </div>
-                <div className="card funnel-card">
-                  <h2>任务漏斗<span className="muted small">每一级损耗就是要处理的问题</span></h2>
-                  <Suspense fallback={<Skeleton className="h-[168px] w-full" />}><FunnelChart funnel={funnel} expected={expected} /></Suspense>
-                  <p className="muted small">已执行 → 已采集 → 已分析 → 有效完成，逐级收窄即损耗定位。</p>
-                </div>
-              </section>
-              <div className="card submetrics">
-                <span>已执行 <b>{num(pick(m, 'executed', 'executed_count')) ?? '—'}</b></span>
-                <span>已采集 <b>{num(pick(m, 'collected', 'collected_count')) ?? '—'}</b></span>
-                <span>已分析 <b>{num(pick(m, 'analyzed', 'analyzed_count')) ?? '—'}</b></span>
-                <span className="muted">口径：提及率/推荐率分母为有效完成数（非应有任务）；完成率分母为应有任务。未完成任务不计入提及判定。</span>
-              </div>
-
-              <section className="card">
-                <h2>按 AI 平台对比 · 提及率<span className="muted small">分母为各平台有效完成数</span></h2>
-                {byPlatform.length === 0 ? <p className="muted">后端暂未返回按平台对比数据（by_platform 为空）。加载测试数据后刷新查看。</p> : (
-                  <Suspense fallback={<Skeleton className="h-[132px] w-full" />}><PlatformChart data={byPlatform.map((p, i) => { const rate = num(pick(p, 'mention_rate'));
-                    return { name: String(pick(p, 'platform_name', 'name', 'platform', 'code') ?? `平台 ${i + 1}`), rate: rate === null ? 0 : (rate <= 1 ? rate * 100 : rate),
-                      vd: num(pick(p, 'valid_done', 'valid_completed')), mentioned: num(pick(p, 'mentioned', 'mentioned_count', 'brand_mentioned_count', 'mention_count')) } })} /></Suspense>
-                )}
-              </section>
-            </>
-          )}
-        </main>
-      )}
-
-      {view === 'tasks' && (
-        <main>
-          {filterBar}
-          <div className="card filter-bar">
-            <label>执行状态
-              <select value={taskExtra.execution_status} onChange={async (e) => { const x = { ...taskExtra, execution_status: e.target.value }; setTaskExtra(x); setPage(1); try { await loadTasks(filters, x, 1) } catch (err) { setError(errMsg(err)) } }}>
-                <option value="">全部</option>{Object.entries(EXEC_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select></label>
-            <label>分析状态
-              <select value={taskExtra.analysis_status} onChange={async (e) => { const x = { ...taskExtra, analysis_status: e.target.value }; setTaskExtra(x); setPage(1); try { await loadTasks(filters, x, 1) } catch (err) { setError(errMsg(err)) } }}>
-                <option value="">全部</option>{Object.entries(ANA_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select></label>
-            <label>健康标记
-              <select value={taskExtra.health_flag} onChange={async (e) => { const x = { ...taskExtra, health_flag: e.target.value }; setTaskExtra(x); setPage(1); try { await loadTasks(filters, x, 1) } catch (err) { setError(errMsg(err)) } }}>
-                <option value="">全部</option>{Object.entries(FLAG_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select></label>
-            <span className="muted">共 {taskTotal ?? '—'} 条</span>
+        </header>
+        {pageError && (
+          <div className="banner error" role="alert">
+            {pageError}
+            <Button variant="ghost" onClick={() => setError("")}>
+              关闭
+            </Button>
           </div>
-          <div className="card table-wrap">
-            {tasks.length === 0 ? <div style={{padding:'28px 16px',textAlign:'center'}}><p><b>没有符合条件的任务</b></p><p className="muted">尚未导入时先「加载测试数据」，或放宽上方筛选条件。</p></div> : (
-              <table>
-                <thead>{taskTable.getHeaderGroups().map((hg: any) => (
-                  <tr key={hg.id}>{hg.headers.map((h: any) => (
-                    <th key={h.id} onClick={h.column.getCanSort() ? h.column.getToggleSortingHandler() : undefined}
-                      className={h.column.getCanSort() ? 'cursor-pointer select-none' : undefined} title={h.column.getCanSort() ? '点击排序（当前页）' : undefined}>
-                      <span className="inline-flex items-center gap-1">{flexRender(h.column.columnDef.header, h.getContext())}
-                        {h.column.getCanSort() && <ArrowUpDown className="size-3 text-neutral-400" />}
-                        {{ asc: ' ↑', desc: ' ↓' }[h.column.getIsSorted() as string] ?? ''}</span>
-                    </th>))}</tr>))}
-                </thead>
-                <tbody>
-                  {taskTable.getRowModel().rows.map((row: any) => { const t = row.original; const id = pick(t, 'id', 'task_id'); return (
-                    <tr key={row.id} className="clickable" onClick={() => id !== undefined && openDetail(id)}>
-                      {row.getVisibleCells().map((c: any) => <td key={c.id}>{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}
-                    </tr>) })}
-                </tbody>
-              </table>
-            )}
-            <div className="pager">
-              <button className="btn ghost small" disabled={page <= 1} onClick={async () => { const p = page - 1; setPage(p); try { await loadTasks(filters, taskExtra, p) } catch (e) { setError(errMsg(e)) } }}>上一页</button>
-              <span>第 {page} 页{taskTotal !== null ? ` / 共 ${Math.max(1, Math.ceil(taskTotal / 20))} 页` : ''}</span>
-              <button className="btn ghost small" disabled={taskTotal !== null && page * 20 >= taskTotal} onClick={async () => { const p = page + 1; setPage(p); try { await loadTasks(filters, taskExtra, p) } catch (e) { setError(errMsg(e)) } }}>下一页</button>
-            </div>
+        )}
+        {notice && (
+          <div className="banner info" role="status">
+            {notice}
           </div>
-        </main>
-      )}
-
-      {view === 'detail' && (
-        <main>
-          <Button variant="ghost" onClick={() => setView('tasks')}><ArrowLeft />返回任务列表</Button>
-          {loading === 'detail' ? <div className="card muted">加载详情…</div> : !detailNorm ? (
-            <div className="card empty">详情加载失败，见上方错误提示，可重试。</div>
-          ) : (
-            <>
-              <section className="card">
-                <h2>{String(pick(detailNorm.t, 'asset_name') ?? detailNorm.t.asset?.name ?? '任务详情')}
-                  <span className="mono small muted"> {String(pick(detailNorm.t, 'task_key') ?? '')}</span></h2>
-                <div className="detail-meta">
-                  <span>平台：{String(pick(detailNorm.t, 'platform_name', 'platform', 'platform_code') ?? detailNorm.t.platform?.name ?? '—')}</span>
-                  <span>业务日期：{String(pick(detailNorm.t, 'business_date', 'date') ?? '—').slice(0, 10)}</span>
-                  <span>提问：{String(pick(detailNorm.t, 'question', 'question_text') ?? detailNorm.t.intent?.question_text ?? '—')}</span>
-                  <span>{badge('exec', pick(detailNorm.t, 'execution_status'))} {badge('ana', pick(detailNorm.t, 'analysis_status'))}
-                    {flagsOf(detailNorm.t).map((f) => <span key={f}> {badge('flag', f)}</span>)}</span>
-                </div>
-                <div className="actions">
-                  <label>解析模式
-                    <select value={mode} onChange={(e) => setMode(e.target.value)}>
-                      <option value="mock">Mock（确定性规则）</option>
-                      <option value="live">Live（真实模型）</option>
-                    </select></label>
-                  <button className="btn primary" disabled={!!busy || detailId === null || !detailNorm.raw}
-                    title={detailNorm.raw ? '' : '尚无原始回答，请先补采'}
-                    onClick={() => runAction('reanalyze', '重新解析', () => api.reanalyze(detailId!, mode), async () => { setDetail(await api.task(detailId!)); await loadOverview(filters) })}>
-                    {busy === 'reanalyze' ? '解析中…' : '重新解析'}</button>
-                  <button className="btn" disabled={!!busy || detailId === null || detailNorm.t.execution_status === 'collected'}
-                    title={detailNorm.t.execution_status === 'collected' ? '已采集成功，如需更新结论请重新解析' : ''}
-                    onClick={() => runAction('retry', '补采重试', () => api.retryTask(detailId!), async () => { setDetail(await api.task(detailId!)); await refreshAll() })}>
-                    {busy === 'retry' ? '重试中…' : '补采重试'}</button>
-                </div>
-              </section>
-
-              <div className="grid-2">
-                <section className="card">
-                  <h3>原始回答（证据高亮）</h3>
-                  {detailNorm.raw ? <div className="raw">{renderHighlighted(String(detailNorm.raw), detailNorm.analysis?.evidence_text)}</div>
-                    : <div style={{padding:'22px 6px'}}><p><b>尚无原始回答</b></p><p className="muted">该任务还没有采集成功。点击上方「补采重试」，采集后原文会出现在这里，证据句会被高亮。</p></div>}
-                  <h3>引用链接</h3>
-                  {(() => {
-                    const cites = arr(pick(detailNorm.analysis, 'citation_urls') ?? pick(detailNorm.collection, 'citation_urls') ?? pick(detailNorm.t, 'citation_urls'))
-                    return cites.length ? <ul className="cites">{cites.map((c: any, i: number) => {
-                      const url = typeof c === 'string' ? c : c.url ?? c.href ?? JSON.stringify(c)
-                      return <li key={i}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>
-                    })}</ul> : <p className="muted">无引用链接</p>
-                  })()}
-                </section>
-
-                <section className="card">
-                  <h3>结构化结论{detailNorm.analysis?.mode ? `（${String(detailNorm.analysis.mode).toUpperCase()}${detailNorm.analysis.model_name ? ` · ${detailNorm.analysis.model_name}` : ''}）` : ''}</h3>
-                  {!detailNorm.analysis ? <div style={{padding:'22px 6px'}}><p><b>尚无结构化结论</b></p><p className="muted">采集成功后点击「重新解析」，摘要、提及与推荐判定、证据原文会显示在这里。</p></div> : (
-                    <dl className="kv">
-                      <dt>摘要</dt><dd>{detailNorm.analysis.summary ?? '—'}</dd>
-                      <dt>品牌提及</dt><dd>{detailNorm.analysis.brand_mentioned === undefined ? '—' : detailNorm.analysis.brand_mentioned ? '是' : '否'}</dd>
-                      <dt>被推荐</dt><dd>{detailNorm.analysis.recommended === undefined ? '—' : detailNorm.analysis.recommended ? '是' : '否'}</dd>
-                      <dt>证据原文</dt><dd>{detailNorm.analysis.evidence_text ?? '—'}</dd>
-                      <dt>风险标记</dt><dd>{arr(detailNorm.analysis.risk_flags).length ? arr(detailNorm.analysis.risk_flags).join('、') : '无'}</dd>
-                      <dt>校验状态</dt><dd>{detailNorm.analysis.validation_status ?? '—'}
-                        {arr(detailNorm.analysis.validation_errors).length ? `（${arr(detailNorm.analysis.validation_errors).map((x: any) => typeof x === 'string' ? x : JSON.stringify(x)).join('；')}）` : ''}</dd>
-                    </dl>
-                  )}
-                  {detailNorm.analyses.length > 1 && (
-                    <>
-                      <h3>历次解析对比（{detailNorm.analyses.length} 次）</h3>
-                      <div className="table-wrap"><table>
-                        <thead><tr><th>时间</th><th>模式/模型</th><th>提及</th><th>推荐</th><th>校验</th><th>摘要</th></tr></thead>
-                        <tbody>{detailNorm.analyses.map((a: any, i: number) => (
-                          <tr key={i}><td className="small">{fmtTime(pick(a, 'created_at'))}</td>
-                            <td className="small">{String(a.mode ?? '—')}{a.model_name ? ` / ${a.model_name}` : ''}</td>
-                            <td>{a.brand_mentioned ? '是' : '否'}</td><td>{a.recommended ? '是' : '否'}</td>
-                            <td>{a.validation_status ?? '—'}</td><td className="question">{a.summary ?? '—'}</td></tr>
-                        ))}</tbody>
-                      </table></div>
-                    </>
-                  )}
-                </section>
-              </div>
-
-              <section className="card">
-                <h3>执行历史（attempt，共 {detailNorm.attempts.length} 次）</h3>
-                {detailNorm.attempts.length === 0 ? <p className="muted">暂无执行记录（任务未执行）。</p> : (
-                  <ol className="timeline">
-                    {detailNorm.attempts.map((a: any, i: number) => (
-                      <li key={String(a.id ?? i)}>
-                        <b>#{pick(a, 'attempt_no') ?? i + 1}</b> <span className={`badge ${a.status === 'succeeded' ? 'green' : a.status === 'failed' ? 'red' : 'blue'}`}>{String(a.status ?? '—')}</span>
-                        {String(a.id) === String(pick(detailNorm.t, 'current_attempt_id')) && <span className="badge blue">当前有效</span>}
-                        <span className="muted small"> {fmtTime(pick(a, 'started_at'))} → {fmtTime(pick(a, 'finished_at'))}</span>
-                        {pick(a, 'failure_reason') && <div className="small">失败原因：{String(pick(a, 'failure_reason'))}</div>}
-                        {pick(a, 'content_hash') && <div className="mono small muted">hash: {String(pick(a, 'content_hash')).slice(0, 16)}…</div>}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {detailNorm.incs.length > 0 && (
-                  <>
-                    <h3>关联异常</h3>
-                    <ul>{detailNorm.incs.map((x: any, i: number) => (
-                      <li key={i}>{badge('flag', pick(x, 'incident_type', 'type'))} <span className="muted small">{String(x.status ?? '')} · {fmtTime(pick(x, 'detected_at'))}</span></li>
-                    ))}</ul>
-                  </>
-                )}
-              </section>
-            </>
-          )}
-        </main>
-      )}
-
-      {view === 'incidents' && (
-        <main>
-          <div className="card filter-bar">
-            <label>状态
-              <select value={incFilter.status} onChange={async (e) => { const x = { ...incFilter, status: e.target.value }; setIncFilter(x); try { await loadIncidents(x) } catch (err) { setError(errMsg(err)) } }}>
-                <option value="open">待处理（open）</option><option value="resolved">已解决（resolved）</option><option value="">全部</option>
-              </select></label>
-            <label>类型
-              <select value={incFilter.type} onChange={async (e) => { const x = { ...incFilter, type: e.target.value }; setIncFilter(x); try { await loadIncidents(x) } catch (err) { setError(errMsg(err)) } }}>
-                <option value="">全部类型</option>{Object.entries(FLAG_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select></label>
-            <button className="btn" disabled={!!busy} onClick={() => runAction('inspect', '运行巡检', () => api.runInspection())}>
-              {busy === 'inspect' ? '巡检中…' : '运行巡检'}</button>
-            <span className="muted">共 {incidents.length} 条</span>
+        )}
+        {healthQ.data && !healthQ.data.worker && (
+          <div className="banner info">
+            独立 Worker 未在线，已提交任务会保留在队列；请启动 Worker 后继续。
           </div>
-
-          {lastResolution && (
-            <div className="card resolution">
-              <h3>最近一次修复结果</h3>
-              <p>修复动作：<b>{ACTION_LABEL[lastResolution.action] ?? lastResolution.action ?? '—'}</b>
-                {' '}· 异常状态：<b>{lastResolution.status === 'resolved' ? '已解决' : (lastResolution.status ?? '—')}</b>
-                {lastResolution.task_key ? <> · 任务：<b>{lastResolution.task_key}</b></> : null}</p>
-              <p className="muted">修复前：{lastResolution.before?.execution_status ?? '—'} / {lastResolution.before?.analysis_status ?? '—'}
-                {' '}→ 修复后：{lastResolution.after?.execution_status ?? '—'} / {lastResolution.after?.analysis_status ?? '—'}
-                （前后状态已写入审计日志，可在任务详情核对 attempt 历史）</p>
-            </div>
-          )}
-
-          {incidents.length === 0 ? (
-            <div className="card empty" style={{textAlign:'center',padding:'36px 20px'}}><p><b>当前筛选下没有异常</b></p><p className="muted">尚未巡检时点击「运行巡检」逐条核对；巡检后仍为空，说明未发现此类异常。</p></div>
-          ) : Object.entries(
-            incidents.reduce((g: Record<string, any[]>, x) => {
-              const t = String(pick(x, 'incident_type', 'type') ?? 'unknown')
-              ;(g[t] = g[t] || []).push(x); return g
-            }, {}),
-          ).map(([type, group]) => (
-            <section className="card" key={type}>
-              <h2>{FLAG_LABEL[type] ?? type} <span className="muted small">（{type} · {group.length} 条）</span></h2>
-              <div className="table-wrap"><table>
-                <thead><tr><th>任务</th><th>状态</th><th>检出时间</th><th>详情</th><th>修复动作</th><th></th></tr></thead>
-                <tbody>
-                  {group.map((x: any, i: number) => (
-                    <IncidentRow key={String(x.id ?? i)} incident={x} busy={busy}
-                      onOpenTask={(tid) => openDetail(tid)}
-                      onResolve={async (action) => {
-                        const before = { status: x.status, type }
-                        const result = await runAction(`resolve-${x.id}`, `修复（${ACTION_LABEL[action]}）`,
-                          () => api.resolveIncident(x.id, action),
-                          async () => { await loadIncidents(); await loadOverview(filters) })
-                        if (result !== undefined) {
-                          setLastResolution({
-                            incident_id: x.id, action,
-                            before: pick(result, 'before', 'before_state') ?? before,
-                            after: pick(result, 'after', 'after_state') ?? pick(result, 'incident') ?? result,
-                          })
-                        }
-                      }} />
-                  ))}
-                </tbody>
-              </table></div>
-            </section>
-          ))}
-        </main>
-      )}
-
-      <footer className="footer">
-        口径：有效完成 = 采集成功 + 分析成功 + 证据校验通过；完成率 = 有效完成/应有任务；提及率、推荐率分母为有效完成数。
-        所有按钮均调用真实后端 API（/api/v1），刷新后状态以服务端为准。
-      </footer>
-
-      </div>
-      <div className="toasts">
-        {toasts.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.text}</div>)}
+        )}
+        {!meta || !settingsQ.data ? (
+          <Skeleton className="h-20 w-full" />
+        ) : (
+          <Routes>
+            <Route path="/" element={<Overview meta={meta} />} />
+            <Route path="/tasks" element={<Tasks meta={meta} />} />
+            <Route path="/tasks/:id" element={<Detail actions={actions} />} />
+            <Route
+              path="/manage"
+              element={<Manage meta={meta} actions={actions} />}
+            />
+            <Route
+              path="/settings"
+              element={
+                <Configuration data={settingsQ.data} actions={actions} />
+              }
+            />
+            <Route
+              path="/plans"
+              element={
+                <Plans meta={meta} config={settingsQ.data} actions={actions} />
+              }
+            />
+            <Route
+              path="/imports"
+              element={<Imports config={settingsQ.data} actions={actions} />}
+            />
+            <Route
+              path="/incidents"
+              element={<Incidents actions={actions} />}
+            />
+            <Route path="/jobs" element={<Jobs actions={actions} />} />
+            <Route path="/audit" element={<Audits />} />
+            <Route
+              path="/users"
+              element={
+                actions.admin ? (
+                  <Users actions={actions} />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <Empty>
+                  页面不存在，<Link to="/">返回总览</Link>
+                </Empty>
+              }
+            />
+          </Routes>
+        )}
+        <footer className="page-footer">
+          有效完成 =
+          当前采集成功＋当前真实分析成功＋证据校验通过；提及率、推荐率分母为有效完成，完成率分母为应有任务。旧模拟/未知来源记录不进入真实指标。
+        </footer>
       </div>
     </div>
-  )
+  );
 }
 
-function IncidentRow({ incident: x, busy, onResolve, onOpenTask }: {
-  incident: any; busy: string
-  onResolve: (action: string) => Promise<void>
-  onOpenTask: (taskId: string | number) => void
+function FiltersBar({
+  filters,
+  setFilters,
+  meta,
+}: {
+  filters: Filters;
+  setFilters: (filters: Filters) => void;
+  meta: Meta;
 }) {
-  const type = String(pick(x, 'incident_type', 'type') ?? '')
-  const [action, setAction] = useState(defaultAction(type))
-  const taskId = pick(x, 'task_id') ?? x.task?.id
-  const detail = pick(x, 'detail', 'detail_json', 'message', 'description')
   return (
-    <tr>
-      <td className="mono small">
-        {String(pick(x, 'task_key') ?? x.task?.task_key ?? taskId ?? '—')}
-        {taskId !== undefined && <> <button className="btn ghost small" onClick={() => onOpenTask(taskId)}>查看任务</button></>}
-      </td>
-      <td><span className={`badge ${x.status === 'resolved' ? 'green' : 'red'}`}>{String(x.status ?? '—')}</span></td>
-      <td className="small">{fmtTime(pick(x, 'detected_at', 'created_at'))}</td>
-      <td className="small question">{humanDetail(detail)}
-        {pick(x, 'resolution_action') ? <div className="muted">已用动作：{String(pick(x, 'resolution_action'))} · {fmtTime(pick(x, 'resolved_at'))}</div> : null}
-      </td>
-      <td>
-        <select value={action} onChange={(e) => setAction(e.target.value)} disabled={x.status === 'resolved'}>
-          {Object.entries(ACTION_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    <div className="card filter-bar">
+      <Field label="品牌">
+        <FormSelect
+          label="品牌"
+          value={filters.brand_id}
+          onChange={(v) =>
+            setFilters({ ...filters, brand_id: v, product_id: "" })
+          }
+          options={meta.brands}
+        />
+      </Field>
+      <Field label="产品">
+        <FormSelect
+          label="产品"
+          value={filters.product_id}
+          onChange={(v) => setFilters({ ...filters, product_id: v })}
+          options={meta.products.filter(
+            (p) => !filters.brand_id || String(p.brand_id) === filters.brand_id,
+          )}
+        />
+      </Field>
+      <Field label="AI 平台">
+        <FormSelect
+          label="AI 平台"
+          value={filters.platform}
+          onChange={(v) => setFilters({ ...filters, platform: v })}
+          options={meta.platforms}
+        />
+      </Field>
+      <Field label="起始日期">
+        <input
+          aria-label="起始日期"
+          type="date"
+          value={filters.date_from}
+          onChange={(e) =>
+            setFilters({ ...filters, date_from: e.target.value })
+          }
+        />
+      </Field>
+      <Field label="结束日期">
+        <input
+          aria-label="结束日期"
+          type="date"
+          value={filters.date_to}
+          onChange={(e) => setFilters({ ...filters, date_to: e.target.value })}
+        />
+      </Field>
+      <Button variant="ghost" onClick={() => setFilters(blankFilters)}>
+        重置
+      </Button>
+    </div>
+  );
+}
+function QueryError({ error }: { error: Error | null }) {
+  return error ? (
+    <p className="banner error" role="alert">
+      {error.message}
+    </p>
+  ) : null;
+}
+
+function Overview({ meta }: { meta: Meta }) {
+  const [filters, setFilters] = useState(blankFilters);
+  const query = useQuery({
+    queryKey: ["overview", filters],
+    queryFn: () => api.overview(filters),
+  });
+  const data = query.data;
+  return (
+    <main>
+      <FiltersBar filters={filters} setFilters={setFilters} meta={meta} />
+      <QueryError error={query.error} />
+      {query.isPending ? (
+        <Skeleton className="h-20 w-full" />
+      ) : (
+        data && (
+          <>
+            {data.expected === 0 && (
+              <Empty>
+                当前没有真实任务。先<Link to="/manage">配置监测资产与问题</Link>
+                ，再创建计划或<Link to="/imports">导入真实回答</Link>。
+              </Empty>
+            )}
+            <p className="small muted">
+              统计范围：{filters.date_from || "全部历史"} 至{" "}
+              {filters.date_to || "当前"} · 来源为官方 API 和用户导入 ·
+              未独立认证导入来源
+            </p>
+            <div className="metrics">
+              {[
+                ["应有任务数", `${data.expected} 条`, "当前筛选下的业务任务"],
+                ["有效完成数", `${data.valid_done} 条`, "只认当前有效证据"],
+                ["异常任务数", `${data.abnormal} 条`, "存在未关闭异常"],
+                [
+                  "完成率",
+                  pct(data.completion_rate),
+                  `${data.valid_done}/${data.expected}`,
+                ],
+                [
+                  "提及率",
+                  pct(data.mention_rate),
+                  `${data.mentioned_count}/${data.valid_done}`,
+                ],
+                [
+                  "推荐率",
+                  pct(data.recommended_rate),
+                  `${data.recommended_count}/${data.valid_done}`,
+                ],
+              ].map(([name, value, note]) => (
+                <div key={name} className="metric" data-label={name}>
+                  <div className="metric-label">{name}</div>
+                  <div className="metric-value">{value}</div>
+                  <div className="metric-note">
+                    {note}
+                    {data.valid_done === 0 &&
+                    ["提及率", "推荐率"].includes(name)
+                      ? " · 无有效完成"
+                      : ""}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {data.expected > 0 && (
+              <div className="card">
+                <h2>任务流程 · 当前筛选范围（条）</h2>
+                <Suspense fallback={<Skeleton className="h-20" />}>
+                  <FunnelChart
+                    expected={data.expected}
+                    funnel={[
+                      ["应有任务", data.expected],
+                      ["已执行", data.executed],
+                      ["已采集", data.collected],
+                      ["有分析记录", data.analyzed],
+                      ["有效完成", data.valid_done],
+                    ]}
+                  />
+                </Suspense>
+                <p className="small muted">
+                  有分析记录不等于分析成功；有效完成只认当前版本。已采集、分析记录是状态计数，并不保证各级单调。
+                </p>
+              </div>
+            )}
+            <div className="card">
+              <h2>各平台真实结果 · 提及率与推荐率</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>平台（API 来源）</th>
+                    <th>应有任务</th>
+                    <th>有效完成</th>
+                    <th>完成率</th>
+                    <th>提及率（分子/分母）</th>
+                    <th>推荐率（分子/分母）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.by_platform.map((p: AnyObj) => (
+                    <tr key={p.platform}>
+                      <td>{p.platform_name}</td>
+                      <td>{p.expected}</td>
+                      <td>{p.valid_done}</td>
+                      <td>{pct(p.completion_rate)}</td>
+                      <td>
+                        {pct(p.mention_rate)}（{p.mentioned_count}/
+                        {p.valid_done}）
+                      </td>
+                      <td>
+                        {pct(p.recommended_rate)}（{p.recommended_count}/
+                        {p.valid_done}）
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {data.by_platform.length === 0 && (
+                <p className="muted">没有可比较的数据，不生成虚构对比。</p>
+              )}
+            </div>
+          </>
+        )
+      )}
+    </main>
+  );
+}
+
+function Tasks({ meta }: { meta: Meta }) {
+  const [filters, updateFilters] = useState(blankFilters),
+    [page, setPage] = useState(1),
+    [execution, setExecution] = useState(""),
+    [analysis, setAnalysis] = useState("");
+  const setFilters = (value: Filters) => {
+    updateFilters(value);
+    setPage(1);
+  };
+  const query = useQuery({
+    queryKey: ["tasks", filters, page, execution, analysis],
+    queryFn: () =>
+      api.tasks(filters, {
+        page,
+        page_size: 20,
+        execution_status: execution,
+        analysis_status: analysis,
+      }),
+  });
+  return (
+    <main>
+      <FiltersBar filters={filters} setFilters={setFilters} meta={meta} />
+      <div className="actions">
+        <Field label="执行状态">
+          <select
+            value={execution}
+            onChange={(e) => {
+              setExecution(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">全部</option>
+            {["pending", "running", "collected", "collect_failed", "stuck"].map(
+              (s) => (
+                <option value={s} key={s}>
+                  {labels[s]}
+                </option>
+              ),
+            )}
+          </select>
+        </Field>
+        <Field label="分析状态">
+          <select
+            value={analysis}
+            onChange={(e) => {
+              setAnalysis(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">全部</option>
+            {[
+              "not_started",
+              "analyzing",
+              "analyzed",
+              "analysis_failed",
+              "evidence_invalid",
+            ].map((s) => (
+              <option value={s} key={s}>
+                {labels[s]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <a className="btn" href={`/api/v1/exports/tasks.csv${qs(filters)}`}>
+          导出当前筛选 CSV（最多 5000 条）
+        </a>
+      </div>
+      <QueryError error={query.error} />
+      <div className="card table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>任务 / 资产</th>
+              <th>问题</th>
+              <th>平台 / 日期</th>
+              <th>执行</th>
+              <th>分析</th>
+              <th>来源 / 最近失败</th>
+            </tr>
+          </thead>
+          <tbody>
+            {query.data?.items.map((t) => (
+              <tr key={t.id}>
+                <td>
+                  <Link to={`/tasks/${t.id}`}>
+                    #{t.id} · {t.asset_name}
+                  </Link>
+                </td>
+                <td className="question">{t.question_text}</td>
+                <td>
+                  {t.platform_name}
+                  <br />
+                  {t.business_date}
+                </td>
+                <td>
+                  <State value={t.execution_status} />
+                </td>
+                <td>
+                  <State value={t.analysis_status} />
+                </td>
+                <td>
+                  {labels[t.data_origin]}
+                  <br />
+                  <span className="small error-text">
+                    {t.last_failure_reason}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {query.isPending ? (
+          <p>加载中…</p>
+        ) : (
+          query.data?.items.length === 0 && <p>没有符合条件的真实任务。</p>
+        )}
+        <Pager data={query.data} page={page} setPage={setPage} />
+      </div>
+    </main>
+  );
+}
+
+function Detail({ actions }: { actions: Actions }) {
+  const { id = "" } = useParams();
+  const query = useQuery({
+    queryKey: ["detail", id],
+    queryFn: () => api.task(id),
+    refetchInterval: 5000,
+  });
+  const data = query.data,
+    analysis = data?.current_analysis;
+  return (
+    <main>
+      <Link to="/tasks">返回任务列表</Link>
+      <QueryError error={query.error} />
+      {data && (
+        <>
+          <div className="card">
+            <h2>
+              {data.asset_name} · #{data.id}
+            </h2>
+            <p>{data.question_text}</p>
+            <p>
+              <State value={data.execution_status} />{" "}
+              <State value={data.analysis_status} /> · {data.platform_name} ·{" "}
+              {data.business_date} · {labels[data.data_origin]}
+            </p>
+            {actions.operate && (
+              <div className="actions">
+                <Button
+                  disabled={
+                    actions.busy || !data.raw_answer || data.marked_invalid
+                  }
+                  onClick={() =>
+                    window.confirm(
+                      "重新分析将调用真实模型并可能产生费用，是否继续？",
+                    ) && actions.act(() => api.reanalyze(data.id), true)
+                  }
+                >
+                  真实模型重新分析
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={
+                    actions.busy ||
+                    data.data_origin !== "official_api" ||
+                    data.execution_status === "collected" ||
+                    data.marked_invalid
+                  }
+                  onClick={() =>
+                    window.confirm(
+                      "补采将请求真实平台 API 并分析，可能产生费用，是否继续？",
+                    ) && actions.act(() => api.retry(data.id), true)
+                  }
+                >
+                  补采重试
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="card">
+            <h2>当前原始回答 · 证据高亮</h2>
+            {data.raw_answer ? (
+              <Evidence
+                raw={data.raw_answer}
+                evidence={analysis?.evidence_text ?? ""}
+              />
+            ) : (
+              <p>尚未采集到回答，不提供示例原文。</p>
+            )}
+            <div className="citations">
+              {data.citation_urls.map((url: string) => (
+                <p key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    {url}
+                  </a>
+                </p>
+              ))}
+            </div>
+          </div>
+          <div className="card">
+            <h2>当前分析</h2>
+            {analysis ? (
+              <>
+                <p>{analysis.summary || "分析未产出结论"}</p>
+                <p>
+                  实际模型：{analysis.model_name} · 版本：
+                  {analysis.prompt_version} · {when(analysis.created_at)}
+                </p>
+                <p>
+                  提及：{analysis.brand_mentioned ? "是" : "否"} · 推荐：
+                  {analysis.recommended ? "是" : "否"} · 校验：
+                  {analysis.validation_status}
+                </p>
+                {analysis.validation_errors.length > 0 && (
+                  <p className="error-text">
+                    {analysis.validation_errors.join("；")}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p>暂无分析结果。原文不等于已完成真实模型分析。</p>
+            )}
+          </div>
+          <div className="card">
+            <h2>历次采集（原文不覆盖）</h2>
+            {data.attempts.map((a: AnyObj) => (
+              <details key={a.id}>
+                <summary>
+                  第 {a.attempt_no} 次 · {labels[a.status] ?? a.status} ·{" "}
+                  {when(a.finished_at)} · {a.provider_model || "无模型记录"}
+                </summary>
+                <p>
+                  来源：{labels[a.source_kind] ?? a.source_kind ?? "无来源"} ·{" "}
+                  {a.source_label} · 响应 ID：{a.provider_response_id || "—"}
+                </p>
+                <p>
+                  采集时间：{when(a.collected_at)} · 耗时：
+                  {a.latency_ms == null ? "—" : `${a.latency_ms} ms`}
+                </p>
+                {a.source_url && (
+                  <a
+                    href={a.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    提交者声明来源
+                  </a>
+                )}
+                <p className="error-text">{a.failure_reason}</p>
+                <pre className="raw-answer">{a.raw_answer || "没有原文"}</pre>
+                <pre>提供商返回 usage：{JSON.stringify(a.usage)}</pre>
+              </details>
+            ))}
+          </div>
+          <div className="card">
+            <h2>历次分析</h2>
+            {data.analyses.map((a: AnyObj) => (
+              <details key={a.id}>
+                <summary>
+                  #{a.id} · {a.model_name} · {a.validation_status} ·{" "}
+                  {when(a.created_at)}
+                </summary>
+                <p>{a.summary}</p>
+                <p>{a.evidence_text}</p>
+                <pre>{JSON.stringify(a.validation_errors)}</pre>
+              </details>
+            ))}
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+function Manage({ meta, actions }: { meta: Meta; actions: Actions }) {
+  const [entity, setEntity] = useState("brands"),
+    [editing, setEditing] = useState<number | undefined>(),
+    [form, setForm] = useState<AnyObj>({
+      name: "",
+      brand_id: "",
+      product_id: "",
+      question_text: "",
+      intent_type: "monitoring",
+      asset_type: "brand",
+      enabled: true,
+    });
+  const rows = meta[entity as keyof Meta];
+  const field = (key: string, value: any) => setForm({ ...form, [key]: value });
+  const bodyFor = (r: AnyObj) =>
+    entity === "brands"
+      ? { name: r.name, enabled: r.enabled }
+      : entity === "products"
+        ? { name: r.name, brand_id: Number(r.brand_id), enabled: r.enabled }
+        : entity === "assets"
+          ? {
+              name: r.name,
+              brand_id: Number(r.brand_id),
+              product_id: r.product_id ? Number(r.product_id) : null,
+              asset_type: r.asset_type,
+              enabled: r.enabled,
+            }
+          : {
+              question_text: r.question_text,
+              intent_type: r.intent_type,
+              enabled: r.enabled,
+            };
+  const reset = () => {
+    setEditing(undefined);
+    setForm({
+      name: "",
+      brand_id: "",
+      product_id: "",
+      question_text: "",
+      intent_type: "monitoring",
+      asset_type: "brand",
+      enabled: true,
+    });
+  };
+  return (
+    <main>
+      <div className="actions">
+        {[
+          ["brands", "品牌"],
+          ["products", "产品"],
+          ["assets", "监测资产"],
+          ["intents", "监测问题"],
+        ].map(([key, title]) => (
+          <Button
+            variant={entity === key ? "default" : "secondary"}
+            key={key}
+            onClick={() => {
+              setEntity(key);
+              reset();
+            }}
+          >
+            {title}
+          </Button>
+        ))}
+      </div>
+      {actions.operate && (
+        <form
+          className="card form-grid"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (
+              await actions.act(() => api.save(entity, bodyFor(form), editing))
+            )
+              reset();
+          }}
+        >
+          <h2>{editing ? `编辑 #${editing}` : "新增真实业务配置"}</h2>
+          {entity !== "intents" ? (
+            <Field label="名称">
+              <input
+                aria-label="名称"
+                value={form.name}
+                onChange={(e) => field("name", e.target.value)}
+                required
+                maxLength={entity === "brands" ? 120 : 160}
+              />
+            </Field>
+          ) : (
+            <>
+              <Field label="监测问题">
+                <textarea
+                  aria-label="监测问题"
+                  value={form.question_text}
+                  onChange={(e) => field("question_text", e.target.value)}
+                  required
+                  maxLength={5000}
+                />
+              </Field>
+              <Field label="问题类别">
+                <input
+                  value={form.intent_type}
+                  onChange={(e) => field("intent_type", e.target.value)}
+                  required
+                  maxLength={160}
+                />
+              </Field>
+            </>
+          )}
+          {["products", "assets"].includes(entity) && (
+            <Field label="所属品牌">
+              <FormSelect
+                label="所属品牌"
+                required
+                value={String(form.brand_id)}
+                onChange={(v) =>
+                  setForm({ ...form, brand_id: v, product_id: "" })
+                }
+                options={meta.brands.filter((b) => b.enabled)}
+              />
+            </Field>
+          )}
+          {entity === "assets" && (
+            <>
+              <Field label="资产类型">
+                <select
+                  value={form.asset_type}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      asset_type: e.target.value,
+                      product_id: "",
+                    })
+                  }
+                >
+                  <option value="brand">品牌</option>
+                  <option value="product">产品</option>
+                </select>
+              </Field>
+              {form.asset_type === "product" && (
+                <Field label="关联产品">
+                  <FormSelect
+                    label="关联产品"
+                    required
+                    value={String(form.product_id ?? "")}
+                    onChange={(v) => field("product_id", v)}
+                    options={meta.products.filter(
+                      (p) =>
+                        p.enabled &&
+                        String(p.brand_id) === String(form.brand_id),
+                    )}
+                  />
+                </Field>
+              )}
+            </>
+          )}
+          <div className="actions">
+            <Button type="submit" disabled={actions.busy}>
+              保存
+            </Button>
+            {editing && (
+              <Button type="button" variant="ghost" onClick={reset}>
+                取消编辑
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
+      <div className="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>名称 / 问题</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>{row.id}</td>
+                <td>{row.name ?? row.question_text}</td>
+                <td>{row.enabled ? "启用" : "已归档"}</td>
+                <td>
+                  {actions.operate && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setEditing(row.id);
+                          setForm({ ...form, ...row });
+                        }}
+                      >
+                        编辑
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={actions.busy}
+                        onClick={() =>
+                          actions.act(() =>
+                            api.save(
+                              entity,
+                              { ...bodyFor(row), enabled: !row.enabled },
+                              row.id,
+                            ),
+                          )
+                        }
+                      >
+                        {row.enabled ? "归档" : "恢复"}
+                      </Button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {rows.length === 0 && (
+          <p>还没有配置。请填入你实际监测的品牌、产品或问题。</p>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Configuration({ data, actions }: { data: AnyObj; actions: Actions }) {
+  return (
+    <main>
+      <div className="banner info">
+        密钥只在服务器环境变量或挂载文件中配置，不经浏览器保存。配置后重启 API
+        与 Worker。API 回答不代表平台网页端回答。
+      </div>
+      <div className="card">
+        <h2>官方平台接口</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>平台</th>
+              <th>配置模型</th>
+              <th>密钥状态</th>
+              <th>采集状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.platforms.map((p: AnyObj) => (
+              <tr key={p.code}>
+                <td>{p.name}</td>
+                <td>{p.model}</td>
+                <td>{p.configured ? "已配置（未代表调用验收）" : "未配置"}</td>
+                <td>{p.enabled ? "已启用" : "已停用"}</td>
+                <td>
+                  {actions.admin && (
+                    <Button
+                      variant="secondary"
+                      disabled={actions.busy || !p.configured}
+                      onClick={() =>
+                        actions.act(() => api.connector(p.code, !p.enabled))
+                      }
+                    >
+                      {p.enabled ? "停用" : "启用"}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="card">
+        <h2>真实模型分析</h2>
+        <p>
+          模型：{data.analysis.model} ·{" "}
+          {data.analysis.configured ? "已配置" : "未配置，不能进行真实分析"}
+        </p>
+        <p className="small muted">
+          服务器变量：LLM_API_KEY / LLM_BASE_URL / LLM_MODEL；采集使用各自
+          OPENAI_API_KEY、GEMINI_API_KEY、PERPLEXITY_API_KEY。
+        </p>
+      </div>
+      <div className="card">
+        <h2>执行边界</h2>
+        <p>
+          业务时区：{data.business_timezone} · 每批上限：{data.max_batch_tasks}{" "}
+          · 每个工作流平台每日调用上限：{data.daily_call_limit} · 平台同时执行：
+          {data.platform_concurrency}
+        </p>
+        <p>采集和分析均可能计费；失败重试也计入调用上限。</p>
+        <table>
+          <thead>
+            <tr>
+              <th>工作流平台</th>
+              <th>业务日期</th>
+              <th>已发起调用</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.quotas.map((q: AnyObj) => (
+              <tr key={`${q.provider}-${q.business_date}`}>
+                <td>{q.provider}</td>
+                <td>{q.business_date}</td>
+                <td>{q.calls}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  );
+}
+
+const planBody = (p: AnyObj, enabled: boolean) => ({
+  name: p.name,
+  asset_ids: p.asset_ids,
+  intent_ids: p.intent_ids,
+  platform_codes: p.platform_codes,
+  schedule_time: p.schedule_time,
+  enabled,
+});
+function Plans({
+  meta,
+  config,
+  actions,
+}: {
+  meta: Meta;
+  config: AnyObj;
+  actions: Actions;
+}) {
+  const query = useQuery({ queryKey: ["plans"], queryFn: api.plans });
+  const [name, setName] = useState(""),
+    [time, setTime] = useState("09:00"),
+    [assets, setAssets] = useState<number[]>([]),
+    [intents, setIntents] = useState<number[]>([]),
+    [platforms, setPlatforms] = useState<string[]>([]);
+  const count = assets.length * intents.length * platforms.length;
+  const select = <T,>(values: T[], value: T) =>
+    values.includes(value)
+      ? values.filter((v) => v !== value)
+      : [...values, value];
+  return (
+    <main>
+      <QueryError error={query.error} />
+      {actions.operate && (
+        <form
+          className="card form-grid"
+          onSubmit={(e) => {
+            e.preventDefault();
+            actions.act(() =>
+              api.save("plans", {
+                name,
+                asset_ids: assets,
+                intent_ids: intents,
+                platform_codes: platforms,
+                schedule_time: time,
+                enabled: false,
+              }),
+            );
+          }}
+        >
+          <h2>创建监测计划（默认暂停）</h2>
+          <Field label="计划名称">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={160}
+            />
+          </Field>
+          <Field label={`每日执行时间（${config.business_timezone}）`}>
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              required
+            />
+          </Field>
+          <fieldset>
+            <legend>监测资产</legend>
+            {meta.assets
+              .filter((a) => a.enabled)
+              .map((a) => (
+                <label key={a.id}>
+                  <input
+                    type="checkbox"
+                    checked={assets.includes(a.id)}
+                    onChange={() => setAssets(select(assets, a.id))}
+                  />
+                  {a.name}
+                </label>
+              ))}
+          </fieldset>
+          <fieldset>
+            <legend>问题</legend>
+            {meta.intents
+              .filter((i) => i.enabled)
+              .map((i) => (
+                <label key={i.id}>
+                  <input
+                    type="checkbox"
+                    checked={intents.includes(i.id)}
+                    onChange={() => setIntents(select(intents, i.id))}
+                  />
+                  {i.question_text}
+                </label>
+              ))}
+          </fieldset>
+          <fieldset>
+            <legend>已配置并启用的平台</legend>
+            {config.platforms.map((p: AnyObj) => (
+              <label key={p.code}>
+                <input
+                  type="checkbox"
+                  disabled={!p.configured || !p.enabled}
+                  checked={platforms.includes(p.code)}
+                  onChange={() => setPlatforms(select(platforms, p.code))}
+                />
+                {p.name}
+                {!p.enabled || !p.configured ? "（不可用）" : ""}
+              </label>
+            ))}
+          </fieldset>
+          <p>
+            每批 {count} 个任务，正常流程约 {count * 2} 次真实 API
+            请求，重试可能增加。上限 {config.max_batch_tasks} 个任务。
+          </p>
+          {!config.analysis.configured && (
+            <p className="error-text">分析接口未配置，不能提交监测计划。</p>
+          )}
+          <Button
+            type="submit"
+            disabled={
+              actions.busy ||
+              !count ||
+              count > config.max_batch_tasks ||
+              !config.analysis.configured
+            }
+          >
+            创建暂停计划
+          </Button>
+        </form>
+      )}
+      <div className="card">
+        <h2>现有计划</h2>
+        {query.data?.map((p) => (
+          <div className="plan-row" key={p.id}>
+            <h3>
+              {p.name} · #{p.id}
+            </h3>
+            <p>
+              {p.enabled ? "每日自动执行" : "已暂停"} · {p.schedule_time} · 下次{" "}
+              {when(p.next_run_at)} · 每批{" "}
+              {p.asset_ids.length *
+                p.intent_ids.length *
+                p.platform_codes.length}{" "}
+              个任务
+            </p>
+            {p.last_error && (
+              <p className="error-text">最近调度错误：{p.last_error}</p>
+            )}
+            {actions.operate && (
+              <div className="actions">
+                <Button
+                  disabled={actions.busy}
+                  onClick={() =>
+                    window.confirm(
+                      "立即执行会提交真实采集与分析任务，可能产生费用，同日相同业务任务会去重。是否继续？",
+                    ) && actions.act(() => api.executePlan(p.id))
+                  }
+                >
+                  立即执行
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={actions.busy}
+                  onClick={() =>
+                    (p.enabled ||
+                      window.confirm(
+                        "启用后每日自动调用真实 API，可能持续产生费用。是否继续？",
+                      )) &&
+                    actions.act(() =>
+                      api.save("plans", planBody(p, !p.enabled), p.id),
+                    )
+                  }
+                >
+                  {p.enabled ? "暂停" : "启用每日执行"}
+                </Button>
+              </div>
+            )}
+          </div>
+        ))}
+        {query.data?.length === 0 && (
+          <p>没有计划。先完成业务配置和服务器 API 配置。</p>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Imports({ config, actions }: { config: AnyObj; actions: Actions }) {
+  const [file, setFile] = useState<File | null>(null),
+    [preview, setPreview] = useState<AnyObj | null>(null),
+    [analyze, setAnalyze] = useState(false);
+  return (
+    <main>
+      <div className="card">
+        <h2>导入你实际采集的原始回答</h2>
+        <p>
+          支持 UTF-8 CSV 或 JSON 数组；每批最多 {config.max_batch_tasks}{" "}
+          行，最大 5 MB。系统不接受预制分析结论、指标或有效完成标记。
+        </p>
+        <p className="small muted">
+          必填：asset_id、intent_id、platform、business_date、raw_answer、collected_at（带时区）、source_label；可选：source_url、citation_urls（JSON
+          数组）、provider_model。先在资产与问题页创建对应 ID。
+        </p>
+        <p className="small muted">
+          platform 使用平台配置中的 chatgpt / gemini /
+          perplexity；导入来源为提交者声明，不等于平台真实性已独立认证。
+        </p>
+        {actions.operate ? (
+          <>
+            <Field label="真实数据文件">
+              <input
+                type="file"
+                aria-label="真实数据文件"
+                accept=".csv,.json"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] ?? null);
+                  setPreview(null);
+                }}
+              />
+            </Field>
+            <label className="check-line">
+              <input
+                type="checkbox"
+                disabled={!config.analysis.configured}
+                checked={analyze}
+                onChange={(e) => setAnalyze(e.target.checked)}
+              />
+              导入后调用真实模型分析（可能计费）
+            </label>
+            <div className="actions">
+              <Button
+                variant="secondary"
+                disabled={!file || actions.busy}
+                onClick={async () => {
+                  const result = await actions.act(() =>
+                    api.upload(file!, true),
+                  );
+                  if (result) setPreview(result);
+                }}
+              >
+                预校验
+              </Button>
+              <Button
+                disabled={
+                  !file || !preview || preview.errors.length > 0 || actions.busy
+                }
+                onClick={() =>
+                  window.confirm(
+                    `确认这些记录来自你的实际采集，并了解导入来源未经系统独立认证？${analyze ? "将发起真实模型分析并可能计费。" : "本次只导入原文，不生成分析结论。"}`,
+                  ) &&
+                  actions.act(() => api.upload(file!, false, analyze), true)
+                }
+              >
+                确认导入
+              </Button>
+            </div>
+          </>
+        ) : (
+          <p>只读账号不能导入。</p>
+        )}
+        {preview && (
+          <div>
+            <p>
+              总行数 {preview.total} · 有效 {preview.valid} · 错误{" "}
+              {preview.errors.length}
+            </p>
+            {preview.errors.map((e: AnyObj) => (
+              <p className="error-text" key={e.row}>
+                第 {e.row} 行：{e.message}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Incidents({ actions }: { actions: Actions }) {
+  const [page, setPage] = useState(1),
+    [status, setStatus] = useState("open");
+  const query = useQuery({
+    queryKey: ["incidents", status, page],
+    queryFn: () => api.incidents(status, page),
+  });
+  return (
+    <main>
+      <div className="actions">
+        <select
+          aria-label="异常状态"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="open">未关闭</option>
+          <option value="resolved">已关闭</option>
+          <option value="">全部</option>
         </select>
-      </td>
-      <td>
-        <button className="btn primary small" disabled={!!busy || x.status === 'resolved' || x.id === undefined}
-          onClick={() => onResolve(action)}>
-          {busy === `resolve-${x.id}` ? '修复中…' : x.status === 'resolved' ? '已解决' : '执行修复'}
-        </button>
-      </td>
-    </tr>
-  )
+        {actions.operate && (
+          <Button
+            disabled={actions.busy}
+            onClick={() => actions.act(api.inspect, true)}
+          >
+            运行真实时钟巡检
+          </Button>
+        )}
+      </div>
+      <QueryError error={query.error} />
+      <div className="card">
+        {query.data?.items.map((i) => (
+          <div className="plan-row" key={i.id}>
+            <h3>
+              #{i.id} · {labels[i.incident_type] ?? i.incident_type} ·{" "}
+              {i.status}
+            </h3>
+            {i.task_id && (
+              <Link to={`/tasks/${i.task_id}`}>查看任务 #{i.task_id}</Link>
+            )}
+            <pre>{JSON.stringify(i.detail, null, 2)}</pre>
+            {actions.operate && i.status === "open" && (
+              <div className="actions">
+                {(i.incident_type === "snapshot_mismatch"
+                  ? [["resync_snapshot", "重同步快照"]]
+                  : [
+                      ["retry_collect", "真实补采"],
+                      ["reparse", "真实重解析"],
+                      ["mark_invalid", "标记无效"],
+                    ]
+                ).map(([action, title]) => (
+                  <Button
+                    variant="secondary"
+                    key={action}
+                    disabled={actions.busy}
+                    onClick={() =>
+                      window.confirm(
+                        `${title}会修改业务状态${["retry_collect", "reparse"].includes(action) ? "并可能产生真实 API 费用" : ""}，是否继续？`,
+                      ) && actions.act(() => api.resolve(i.id, action), true)
+                    }
+                  >
+                    {title}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        {query.data?.items.length === 0 && (
+          <p>没有符合条件的异常，不预埋故障数据。</p>
+        )}
+        <Pager data={query.data} page={page} setPage={setPage} />
+      </div>
+    </main>
+  );
+}
+function Jobs({ actions }: { actions: Actions }) {
+  const [page, setPage] = useState(1),
+    [status, setStatus] = useState("");
+  const query = useQuery({
+    queryKey: ["jobs", page, status],
+    queryFn: () => api.jobs(page, status),
+    refetchInterval: 3000,
+  });
+  return (
+    <main>
+      <p className="muted">
+        离开页面不取消任务；刷新后记录仍在。租约过期的执行由 Worker
+        有界恢复，外部接口不承诺绝对只计费一次。
+      </p>
+      <select
+        aria-label="执行状态"
+        value={status}
+        onChange={(e) => {
+          setStatus(e.target.value);
+          setPage(1);
+        }}
+      >
+        <option value="">全部</option>
+        {["queued", "running", "succeeded", "failed"].map((s) => (
+          <option value={s} key={s}>
+            {labels[s]}
+          </option>
+        ))}
+      </select>
+      <QueryError error={query.error} />
+      <div className="card">
+        {query.data?.items.map((j) => (
+          <details key={j.id} open={j.status === "failed"}>
+            <summary>
+              <State value={j.status} /> {j.job_type} · {j.id} ·{" "}
+              {when(j.created_at)} · {j.progress}%
+            </summary>
+            <p>
+              提交人：{j.actor} · 执行次数：{j.attempts} · 完成：
+              {when(j.finished_at)}
+            </p>
+            <p className="error-text">{j.error}</p>
+            <pre>{JSON.stringify(j.result, null, 2)}</pre>
+            {actions.operate && j.status === "failed" && (
+              <Button
+                disabled={actions.busy}
+                onClick={() =>
+                  window.confirm(
+                    "重试可能重新调用外部 API 并产生费用，是否继续？",
+                  ) && actions.act(() => api.retryJob(j.id), true)
+                }
+              >
+                重试失败执行
+              </Button>
+            )}
+          </details>
+        ))}
+        {query.data?.items.length === 0 && <p>暂无执行记录。</p>}
+        <Pager data={query.data} page={page} setPage={setPage} />
+      </div>
+    </main>
+  );
+}
+function Audits() {
+  const [page, setPage] = useState(1);
+  const query = useQuery({
+    queryKey: ["audits", page],
+    queryFn: () => api.audits(page),
+  });
+  return (
+    <main>
+      <QueryError error={query.error} />
+      <div className="card">
+        {query.data?.items.map((a) => (
+          <details key={a.id}>
+            <summary>
+              {when(a.created_at)} · {a.actor} · {a.action} · {a.target_type} #
+              {a.target_id}
+            </summary>
+            <p>操作前</p>
+            <pre>{JSON.stringify(a.before, null, 2)}</pre>
+            <p>操作后</p>
+            <pre>{JSON.stringify(a.after, null, 2)}</pre>
+          </details>
+        ))}
+        {query.data?.items.length === 0 && <p>暂无审计记录。</p>}
+        <Pager data={query.data} page={page} setPage={setPage} />
+      </div>
+    </main>
+  );
+}
+function Users({ actions }: { actions: Actions }) {
+  const query = useQuery({ queryKey: ["users"], queryFn: api.users });
+  const [username, setUsername] = useState(""),
+    [password, setPassword] = useState(""),
+    [role, setRole] = useState("viewer");
+  return (
+    <main>
+      <QueryError error={query.error} />
+      <form
+        className="card form-grid"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (
+            await actions.act(() =>
+              api.save("users", { username, password, role }),
+            )
+          ) {
+            setPassword("");
+            setUsername("");
+          }
+        }}
+      >
+        <h2>分配团队账号</h2>
+        <Field label="新账号">
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+            minLength={3}
+            maxLength={80}
+            autoComplete="off"
+          />
+        </Field>
+        <Field label="初始密码（至少 12 字符）">
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={12}
+            maxLength={256}
+            autoComplete="new-password"
+          />
+        </Field>
+        <Field label="权限">
+          <select value={role} onChange={(e) => setRole(e.target.value)}>
+            {["viewer", "operator", "admin"].map((r) => (
+              <option value={r} key={r}>
+                {labels[r]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Button type="submit" disabled={actions.busy}>
+          创建账号
+        </Button>
+      </form>
+      <div className="card">
+        <table>
+          <thead>
+            <tr>
+              <th>账号</th>
+              <th>权限</th>
+              <th>状态</th>
+              <th>管理</th>
+            </tr>
+          </thead>
+          <tbody>
+            {query.data?.map((u) => (
+              <tr key={u.id}>
+                <td>{u.username}</td>
+                <td>
+                  <select
+                    aria-label={`${u.username} 权限`}
+                    value={u.role}
+                    disabled={actions.busy}
+                    onChange={(e) =>
+                      window.confirm(
+                        "修改权限将使该账号的现有会话失效，是否继续？",
+                      ) &&
+                      actions.act(() =>
+                        api.save(
+                          "users",
+                          { role: e.target.value, enabled: u.enabled },
+                          u.id,
+                        ),
+                      )
+                    }
+                  >
+                    {["viewer", "operator", "admin"].map((r) => (
+                      <option value={r} key={r}>
+                        {labels[r]}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>{u.enabled ? "启用" : "禁用"}</td>
+                <td>
+                  <Button
+                    variant="secondary"
+                    disabled={actions.busy}
+                    onClick={() =>
+                      actions.act(() =>
+                        api.save(
+                          "users",
+                          { role: u.role, enabled: !u.enabled },
+                          u.id,
+                        ),
+                      )
+                    }
+                  >
+                    {u.enabled ? "禁用" : "启用"}
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="small muted">服务端禁止禁用或降级最后一名管理员。</p>
+      </div>
+    </main>
+  );
 }

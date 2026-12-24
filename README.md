@@ -1,109 +1,108 @@
 # AI 数据采集与分析工作台
 
-> 笔试 MVP：监测品牌/产品在多个 AI 平台回答中的表现。**三重点：状态正确、证据追溯、故障恢复。**
+面向小团队自建部署的真实数据工作台：官方 API 采集或用户导入原始回答 → 真实模型分析 → 原文证据核验 → 指标与异常 → 可追溯修复。
 
-| 项 | 值 |
+## 数据真实性
+
+- 运行时没有 Mock 分析、seed 导入、离线回答生成或假引用。未配置、没有数据或调用失败均明确显示，不假装完成。
+- 采集支持 OpenAI Responses API、Gemini generateContent、Perplexity Chat Completions；平台维度代码分别为 `chatgpt`、`gemini`、`perplexity`。**官方 API 回答不是 ChatGPT 等网站实际页面上的回答**。
+- 分析使用配置的 OpenAI 兼容 Chat Completions 接口，验证结构、原文子串、引用子集与结论逻辑，不编造降级结果。
+- 用户导入记录保留提交者声明的来源；系统不独立认证其平台真实性。只导入原文，不接受预制分析结论或指标。
+- 升级保留历史数据，将旧记录标为 `legacy`，默认真实任务列表/指标不包含这些记录。旧样本仅在 `backend/tests/legacy/`，不进入应用运行路径。
+
+## 当前功能
+
+- 管理品牌、产品、监测资产与问题；有历史的资产/问题只允许归档，不改变原始监测语义。
+- 配置状态与平台启停；API 密钥只在服务器环境变量或密钥文件保存，不从浏览器接收、不写业务数据库。
+- 监测计划默认暂停，确认后立即执行或每天执行；按资产、问题、平台、业务日期去重，显示批量任务数。
+- CSV/JSON 原文预校验与确认导入，逐行错误、整批失败不落半截、重复记录幂等；可选择真实分析，未配置时可只导入原文。
+- 任务原文、实际模型、来源、引用、响应 ID、耗时、提供商 usage、历次采集与分析；只有提供商返回的字段才展示。
+- 数据库持久化队列与独立 Worker；租约心跳、过期有界恢复、平台并发和每日请求上限；执行记录跨页面与重启保留。
+- 真实时钟巡检、异步补采/重新分析/标无效/快照重同步；实际登录用户审计。
+- 管理员、操作员、只读角色；Argon2 密码、HttpOnly 会话、CSRF、登录限速、账号禁用/权限变更立即撤销会话。
+- 数据库分页筛选与聚合，按筛选导出任务 CSV，防公式注入；URL 页面与详情直达。
+
+## 本地开发（Windows Git Bash）
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m app.cli migrate
+.venv/Scripts/python -m app.cli create-admin --username 你的账号
+.venv/Scripts/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+初始化管理员时在终端输入至少 12 字符密码，没有默认账号密码。Linux/macOS 使用 `.venv/bin/python`。
+
+另外两个终端：
+
+```bash
+cd backend
+.venv/Scripts/python -m app.worker
+```
+
+```bash
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+页面 `http://127.0.0.1:5173`，开发 API 文档 `http://127.0.0.1:8000/docs`。Vite 的 `/api` 代理到后端；需要覆盖时设置 `VITE_API_TARGET`。本地 SQLite 仅适合单 Worker 开发，团队部署使用 PostgreSQL。
+
+## 接口密钥与配置
+
+配置在 **API 和 Worker 相同的服务端环境** 中，修改后重启两者。程序不会自动读取本地 `.env`；Compose 通过 `env_file` 注入。
+
+| 变量 | 用途 |
 |---|---|
-| 后端 | Python 3.12 + FastAPI + SQLAlchemy（SQLite 默认，`DATABASE_URL` 切 PostgreSQL） |
-| 前端 | React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui 风格组件（Radix 原语）+ Lucide 图标 + TanStack Query/Table + Recharts（懒加载），白底 |
-| 数据 | 模拟 seed：3 品牌 / 9 产品 / 12 资产 / 12 意图 / 3 平台 / 4 日期 = 144 逻辑任务（埋异常） |
-| AI | Mock 确定性解析 / Live OpenAI 兼容 API，同接口同校验，页面明确标识 |
-| 测试 | 后端 32 passed（状态正确 8 / 证据追溯 6 / 故障恢复 7 / 后端补强 11） |
+| `DATABASE_URL` | 本地默认 `sqlite:///./workbench.db`；生产必须 PostgreSQL |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | OpenAI 采集；默认模型 `gpt-4o-mini` |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | Gemini 采集；默认模型 `gemini-2.5-flash` |
+| `PERPLEXITY_API_KEY` / `PERPLEXITY_MODEL` | Perplexity 采集；默认模型 `sonar` |
+| `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` | 统一真实分析；密钥/模型可默认取 OpenAI 配置 |
+| `BUSINESS_TIMEZONE` | 默认 `Asia/Shanghai`，计划与业务日期口径 |
+| `MAX_BATCH_TASKS` / `DAILY_CALL_LIMIT` / `PLATFORM_CONCURRENCY` | 默认 100 / 200 / 1，保护真实 API 用量 |
+| `APP_ENV` / `COOKIE_SECURE` | 生产用 `production` / `true`，必须 HTTPS |
 
-## 架构
+密钥和数据库连接串可用 `变量名_FILE` 指向挂载文件，不能同时设置变量值和文件。不要在聊天、日志或仓库中粘贴密钥。实际模型的可用性、调用权限和费用由提供商账号决定；配置存在不等于完成真实调用验收。
 
-```mermaid
-flowchart LR
-  UI[React 工作台] -->|/api/v1| API[FastAPI]
-  API --> JOB[异步 Job 队列]
-  API --> DB[(SQLite / PostgreSQL)]
-  JOB --> COL[Collector 离线回放]
-  JOB --> ANA[Analyzer Mock/Live]
-  JOB --> INS[巡检 9 规则]
-  ANA -->|证据校验| DB
-  INS -->|incident + 审计| DB
+## 团队自建部署
+
+1. 启动 Docker 引擎，复制 `.env.example` 为不入库的 `.env`，填写强数据库密码并同步 `DATABASE_URL`，配置你已有的接口密钥。
+2. `docker compose config --quiet` 检查配置，`docker compose up -d --build` 启动 PostgreSQL → 迁移 → API/Worker → 前端。
+3. `docker compose exec api python -m app.cli create-admin --username 你的账号` 初始化管理员。
+4. Compose 默认只把前端 `8080` 绑定到本机 `127.0.0.1`；数据库、API 不映射宿主机端口。**必须在前面配置 HTTPS 反向代理/TLS，再让团队访问**。生产 Cookie 是 Secure，不能把纯 HTTP 当作生产登录验收。
+5. 只在本机临时验证容器 HTTP 登录时，可改 `APP_ENV=development`、`COOKIE_SECURE=false`，但保留 PostgreSQL；不能对外按此配置运行。
+
+API 和 Worker 非 root、只读根文件系统、有心跳和健康检查；反向代理托管生产构建。镜像尚未做不可变 digest 固定或部署锁版本，发布前应固定审核版本。升级前备份，停止任务消费，执行迁移后再启动；不要用 `down -v` 或清库来解决问题。
+
+```bash
+bash scripts/backup.sh /已存在的备份目录
+bash scripts/restore.sh /备份文件.dump restore_acceptance --confirm-new-database
 ```
 
-## 状态机（三维分离）
-
-```mermaid
-stateDiagram-v2
-  pending --> running --> collected
-  running --> collect_failed --> running
-  running --> stuck --> running
-```
-
-分析维度：`not_started → analyzing → analyzed / analysis_failed / evidence_invalid`；健康标记 health_flags 独立多选。非法迁移返回 409。
+恢复脚本只创建新的 `restore_` 前缀库，拒绝覆盖业务库。定期备份、异地保存、保留周期和恢复演练仍需部署方安排。
 
 ## 指标口径
 
-| 指标 | 定义 |
-|---|---|
-| 完成率 | 有效完成 / 应有任务（144） |
-| 提及率 | brand_mentioned 的有效完成 / 有效完成（无有效完成显示 —） |
-| 推荐率 | recommended 的有效完成 / 有效完成 |
-| 有效完成 | 采集成功 + 分析成功 + 证据校验通过 |
+- 应有任务：当前筛选下实际生成/导入的任务，无固定条数。
+- 有效完成：当前 attempt 成功采集、当前最新真实分析通过校验且任务未标无效；不能用旧成功分析掩盖新失败。
+- 完成率 = 有效完成 / 应有任务。提及率、推荐率分母均为有效完成；无有效完成显示 `—`。
+- 用户标无效保留任务与证据、仍计入应有分母，不计入有效完成和异常待办。旧 `legacy` 记录不进入真实统计。
+- 每个工作流平台的每日调用上限统计该工作流发起的外部请求，包含采集、随后的分析及 HTTP 重试，不是 Token 或金额预算。崩溃恢复是至少一次执行语义，**不能保证外部 API 绝对只计费一次**。
 
-## 巡检与恢复
-
-```mermaid
-flowchart TD
-  A[运行巡检] --> B{9 规则检查}
-  B --> C[missing / collect_failed / stuck]
-  B --> D[duplicate / analysis_missing / analysis_failed]
-  B --> E[evidence_mismatch / snapshot_mismatch / overdue]
-  C --> F[retry_collect 补采]
-  D --> G[reparse 重解析]
-  E --> H[mark_invalid / resync_snapshot]
-  F --> I[incident resolved + audit 前后状态]
-  G --> I
-  H --> I
-```
-
-## 运行
+## 验证与边界
 
 ```bash
-# 后端
-cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000
-# 前端（新终端）
-cd frontend && npm install && npm run dev   # http://localhost:5173
-# 测试
-cd backend && python -m pytest tests -q
+(cd backend && .venv/Scripts/python -m pytest tests -q)
+(cd frontend && npm run build)
 ```
 
-环境变量：`DATABASE_URL`（默认 SQLite）、`LLM_API_KEY`/`LLM_BASE_URL`/`LLM_MODEL`（Live，无密钥自动 Mock 并标识）。
+截至本次改造，后端自动化 43 项通过、前端类型检查与生产构建通过，Compose 配置与备份脚本语法通过；旧 SQLite 副本迁移保留 144 条并全部标记 `legacy`。测试 HTTP 替身只在测试目录，不能作为真实调用验收。
 
-## 演示路径（验收清单）
+本机未配置接口密钥、Docker 引擎未运行，因此**真实平台调用、PostgreSQL 并发、容器构建运行与备份恢复尚未验收，不能声称已可上线**。需要填写现有密钥并确认小额调用费用、启动 Docker 后继续验证。隔离浏览器已验证正确/错误登录、业务配置、未配置接口禁用、导入逐行错误与执行记录、原文详情直达与刷新、只读权限、审计与退出；验收样例只在隔离数据库，未写入业务主库。
 
-- [ ] 加载测试数据 → 总览 144 / 有效完成 133 / 完成率 92.36% / 提及率 74.44%（99/133）
-- [ ] 按平台筛选，提及率分子分母可复算
-- [ ] 任务详情：原文证据高亮、引用、attempt 历史
-- [ ] 重新解析：状态变化、历次解析留痕、Mock 标识
-- [ ] 运行巡检：9 类异常识别
-- [ ] 修复一条异常：before/after、指标变化、刷新持久化
+未实现：网页端自动采集、多租户 SaaS、账单计费、SSE 实时推送、邮件/Webhook 告警、SSO/MFA、备份自动轮换、跨库自动搬迁和大规模压测。失败任务由人工确认重试；Worker 仅自动恢复过期租约，瞬时 HTTP 错误做有界重试。
 
-## 文档
-
-| 文档 | 内容 |
-|---|---|
-| [docs/design-2026-12-24.md](docs/design-2026-12-24.md) | 详细设计：口径/模型/状态机/API/巡检/幂等 |
-| [docs/borrowing-decisions.md](docs/borrowing-decisions.md) | GitHub 借用决策（许可证/活跃/取舍） |
-| [openspec/](openspec/) | OpenSpec 规格（5 能力，validate --strict 通过） |
-
-## AI 工具使用说明
-
-开发使用 AI 编程工具生成初版代码与文档；人工检查环节：口径冻结、状态机与校验链设计评审、32 个关键路径测试、本地冒烟（导入→总览→巡检）、前端构建验证。未提交密钥与真实客户数据；平台名为维度标签，数据源为离线回放模拟，不爬取第三方 AI 平台。
-
-## 未完成/边界
-
-Live 解析需自备密钥（无密钥 503 不冒充）；PostgreSQL 切换路径已备未实测真实实例；演示视频与提交邮件不在本仓库范围。
-
-## 后端补强（2026-12-24）
-
-- 错误同形 `{code,message,detail}`：参数校验 422、内部错误不泄原文、响应带 `x-request-id`
-- 幂等加强：同 Idempotency-Key 不同参数/类型返回 409 冲突，不静默重放
-- 故障恢复：进程重启时 queued/running job 标记 `failed/interrupted_by_restart` 可追查
-- 导入校验：seed 结构/日期/task_key 口径导入前校验，坏数据 job 失败说明原因不落半截
-- 证据逻辑：未提及却推荐判校验失败；Live 解析网络/429/5xx 有界重试（`LLM_MAX_RETRIES`/`LLM_TIMEOUT_SECONDS`）、容忍代码块 JSON、`trust_env=False`
-- PG 切换：`postgres://`/`postgresql://` 自动规范为 `postgresql+psycopg://`
-- 新增接口：`GET /api/v1/meta`（筛选字典）、`GET /api/v1/jobs`、`GET /api/v1/audit-logs`（前后状态追溯）
+开发说明见 `backend/README.md`、`frontend/README.md`、`docs/design-2026-12-24.md`；Agent 目的与开发规则见根目录 `AGENTS.md`。

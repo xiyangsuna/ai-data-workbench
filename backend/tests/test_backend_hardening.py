@@ -1,133 +1,163 @@
-"""后端补强：错误同形/幂等冲突/导入校验/PG URL/Live 重试/job 恢复/审计。"""
-import httpx
+import json
+
 import pytest
-from fastapi.testclient import TestClient
 
-from app import analyzer
+from app.auth import PASSWORDS
 from app.config import Settings
-from app.main import create_app
-from app.services import ApiError, validate_seed
+from app.models import User
+from tests.conftest import upload
 
 
-def test_pg_url_normalized():
-    s = Settings(database_url="postgres://u:p@host:5432/db")
-    assert s.database_url == "postgresql+psycopg://u:p@host:5432/db"
-    s2 = Settings(database_url="postgresql://u:p@host/db")
-    assert s2.database_url.startswith("postgresql+psycopg://")
-    assert Settings().database_url.startswith("sqlite")
+def test_production_configuration_fails_closed():
+    with pytest.raises(ValueError):
+        Settings(environment="production")
+    with pytest.raises(ValueError):
+        Settings(llm_base_url="http://127.0.0.1:8000")
+    assert Settings(
+        database_url="postgres://user:password@db/workbench"
+    ).database_url.startswith("postgresql+psycopg://")
 
 
-def test_validate_seed_rejects_bad_structure():
-    with pytest.raises(ApiError) as e:
-        validate_seed({"brands": []})
-    assert e.value.status == 422 and e.value.detail["problems"]
-    with pytest.raises(ApiError):
-        validate_seed("not-a-dict")
+def test_unauthenticated_and_csrf_are_rejected(client):
+    client.cookies.clear()
+    assert client.get("/api/v1/meta").status_code == 401
+    result = client.post(
+        "/api/v1/auth/login",
+        json={"username": "test-admin", "password": "test-password-only-2026"},
+    )
+    assert result.status_code == 200
+    client.headers.pop("x-csrf-token")
+    assert (
+        client.post("/api/v1/brands", json={"name": "not-created"}).status_code == 403
+    )
+    assert client.get("/api/v1/meta").json()["brands"] == []
 
 
-def test_import_bad_seed_job_fails_not_500(client):
-    r = client.post("/api/v1/imports/seed", json={"seed": {"brands": []}},
-                    headers={"Idempotency-Key": "bad-seed-1"})
-    assert r.status_code == 202
-    job = client.get(f"/api/v1/jobs/{r.json()['job_id']}").json()
-    assert job["status"] == "failed" and "校验" in job["error"]
+def test_origin_rejected_and_password_not_in_errors(client):
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"username": "test-admin", "password": "secret"},
+        headers={"origin": "https://untrusted.invalid"},
+    )
+    assert response.status_code == 403 and "secret" not in response.text
+    response = client.post(
+        "/api/v1/auth/login", json={"username": "x", "password": "do-not-leak"}
+    )
+    assert response.status_code == 422 and "do-not-leak" not in response.text
 
 
-def test_validation_error_same_shape(client):
-    r = client.get("/api/v1/tasks", params={"page": 0})
-    assert r.status_code == 422
-    body = r.json()
-    assert body["code"] == "validation_error" and body["detail"]
-    assert r.headers.get("x-request-id")
-
-
-def test_filter_validation(imported):
-    assert imported.get("/api/v1/tasks",
-                        params={"execution_status": "bogus"}).status_code == 422
-    assert imported.get("/api/v1/overview", params={
-        "date_from": "2026-01-10", "date_to": "2026-01-01"}).status_code == 422
-
-
-def test_idempotency_key_payload_conflict(imported):
-    h = {"Idempotency-Key": "inspect-conflict"}
-    assert imported.post("/api/v1/inspections/run", json={}, headers=h).status_code == 202
-    r = imported.post("/api/v1/inspections/run",
-                      json={"as_of": "2027-01-01T00:00:00"}, headers=h)
-    assert r.status_code == 409
-    assert r.json()["code"] == "idempotency_key_conflict"
-    # 同 key 同参数正常重放
-    assert imported.post("/api/v1/inspections/run", json={}, headers=h).status_code == 202
-
-
-def test_meta_jobs_audit_endpoints(imported):
-    meta = imported.get("/api/v1/meta").json()
-    assert len(meta["brands"]) == 3 and len(meta["platforms"]) == 3
-    jobs = imported.get("/api/v1/jobs").json()
-    assert jobs["total"] >= 1 and jobs["items"][0]["job_type"] == "import"
-    audit = imported.get("/api/v1/audit-logs",
-                         params={"action": "import_seed"}).json()
-    assert audit["total"] == 1 and audit["items"][0]["after"]["tasks"] == 144
-
-
-def test_stale_job_recovered_on_restart(tmp_path):
-    url = f"sqlite:///{tmp_path}/wb.db"
-    settings = Settings(database_url=url, jobs_sync=True)
-    app = create_app(settings)
-    factory = app.state.session_factory
-    from app.models import Job
-    with factory() as db:
-        db.add(Job(id="job_stale", job_type="inspect", payload_json={},
-                   status="running", progress=10))
+def test_viewer_cannot_mutate(client):
+    with client.app.state.session_factory() as db:
+        db.add(
+            User(
+                username="test-viewer",
+                password_hash=PASSWORDS.hash("test-viewer-password"),
+                role="viewer",
+            )
+        )
         db.commit()
-    create_app(settings)  # 模拟重启
-    with factory() as db:
-        job = db.get(Job, "job_stale")
-        assert job.status == "failed" and job.error == "interrupted_by_restart"
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"username": "test-viewer", "password": "test-viewer-password"},
+    )
+    client.headers["x-csrf-token"] = response.json()["csrf_token"]
+    assert client.get("/api/v1/meta").status_code == 200
+    assert client.post("/api/v1/brands", json={"name": "forbidden"}).status_code == 403
+    assert client.get("/api/v1/users").status_code == 403
+    assert (
+        client.put("/api/v1/connectors/chatgpt", json={"enabled": True}).status_code
+        == 403
+    )
 
 
-def test_evidence_logic_consistency():
-    errors = analyzer.validate_output(
-        {"summary": "s", "brand_mentioned": False, "recommended": True,
-         "evidence_text": "原文", "citation_urls": [], "risk_flags": []},
-        "这是原文内容", [])
-    assert "recommended_without_mention" in errors
+def test_last_administrator_cannot_be_removed(client):
+    id = client.get("/api/v1/auth/me").json()["user"]["id"]
+    assert (
+        client.put(
+            f"/api/v1/users/{id}", json={"enabled": False, "role": "viewer"}
+        ).status_code
+        == 409
+    )
 
 
-def test_live_retry_on_500_then_fenced_json(monkeypatch):
-    calls = {"n": 0}
-    good = {"choices": [{"message": {"content":
-            '```json\n{"summary":"s","brand_mentioned":true,"recommended":false,'
-            '"evidence_text":"原文","citation_urls":[],"risk_flags":[]}\n```'}}]}
-
-    class FakeClient:
-        def __init__(self, **kw):
-            assert kw.get("trust_env") is False
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *a):
-            return False
-
-        def post(self, url, headers=None, json=None):
-            calls["n"] += 1
-            if calls["n"] == 1:
-                return httpx.Response(500, request=httpx.Request("POST", url))
-            return httpx.Response(200, json=good,
-                                  request=httpx.Request("POST", url))
-
-    monkeypatch.setattr(analyzer.httpx, "Client", FakeClient)
-    monkeypatch.setattr(analyzer.time, "sleep", lambda s: None)
-    settings = Settings(llm_api_key="test-key", llm_max_retries=2)
-    out = analyzer.live_analyze(settings, "原文内容", "资产", "品牌", "问题", [])
-    assert calls["n"] == 2 and out.brand_mentioned is True
+def test_session_is_revoked_on_account_changes(client):
+    id = client.get("/api/v1/auth/me").json()["user"]["id"]
+    assert (
+        client.put(
+            f"/api/v1/users/{id}", json={"enabled": True, "role": "admin"}
+        ).status_code
+        == 200
+    )
+    assert client.get("/api/v1/auth/me").status_code == 401
 
 
-def test_resolve_and_retry_invalid_mode_422(imported):
-    task = imported.get("/api/v1/tasks", params={"page_size": 1}).json()["items"][0]
-    r = imported.post(f"/api/v1/tasks/{task['id']}/retry",
-                      json={"analyze_mode": "bogus"})
-    assert r.status_code == 422
-    r = imported.post("/api/v1/incidents/1/resolve",
-                      json={"action": "reparse", "mode": "live"})
-    assert r.status_code == 503  # 无密钥诚实标识，不冒充
+def test_login_rate_limit(client):
+    for _ in range(5):
+        assert (
+            client.post(
+                "/api/v1/auth/login",
+                json={"username": "unknown-user", "password": "wrong"},
+            ).status_code
+            == 401
+        )
+    assert (
+        client.post(
+            "/api/v1/auth/login", json={"username": "unknown-user", "password": "wrong"}
+        ).status_code
+        == 429
+    )
+
+
+def test_import_preflight_is_readonly_and_errors_are_atomic(client, business):
+    bad = {**business, "asset_id": 9999}
+    response = client.post(
+        "/api/v1/imports/preview",
+        files={
+            "file": ("answers.json", json.dumps([business, bad]), "application/json")
+        },
+    )
+    assert response.json()["errors"][0]["row"] == 2
+    response = upload(client, [business, bad])
+    assert response.status_code == 422
+    assert client.get("/api/v1/tasks").json()["total"] == 0
+
+
+def test_import_does_not_accept_precomputed_analysis(client, business):
+    result = upload(
+        client, [{**business, "valid_done": True, "analysis": {"recommended": True}}]
+    )
+    assert result.status_code == 422
+    assert client.get("/api/v1/overview").json()["expected"] == 0
+
+
+def test_missing_secret_cannot_enable_connector(client):
+    assert (
+        client.put("/api/v1/connectors/chatgpt", json={"enabled": True}).status_code
+        == 409
+    )
+    configuration = client.get("/api/v1/settings").json()
+    assert not any(p["configured"] for p in configuration["platforms"])
+    assert "api_key" not in str(configuration)
+
+
+def test_idempotency_replays_same_inspection(client):
+    headers = {"Idempotency-Key": "inspection-key"}
+    first = client.post("/api/v1/inspections/run", headers=headers)
+    second = client.post("/api/v1/inspections/run", headers=headers)
+    assert first.json()["id"] == second.json()["id"]
+
+
+def test_data_relation_validation(client):
+    assert (
+        client.post(
+            "/api/v1/products", json={"name": "product", "brand_id": 999}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/assets",
+            json={"name": "asset", "brand_id": 999, "asset_type": "product"},
+        ).status_code
+        == 422
+    )
