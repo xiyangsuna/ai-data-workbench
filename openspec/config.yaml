@@ -1,0 +1,5 @@
+schema: spec-driven
+
+context: |
+  AI 数据采集与分析工作台（笔试 MVP）。后端 Python FastAPI+SQLite/PG，前端 React Vite TS 白底。
+  三重点：状态正确、证据追溯、故障恢复。所有工件中文。

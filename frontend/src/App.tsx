@@ -1,0 +1,614 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { api, waitForJob, ApiError, type Filters } from './api'
+
+/* ---------- 归一化工具：兼容后端字段别名，值一律来自 API ---------- */
+const pick = (o: any, ...keys: string[]) => {
+  for (const k of keys) if (o?.[k] !== undefined && o?.[k] !== null) return o[k]
+  return undefined
+}
+const num = (v: any): number | null => (v === undefined || v === null || v === '' || isNaN(Number(v)) ? null : Number(v))
+const arr = (v: any): any[] => (Array.isArray(v) ? v : v ? [v] : [])
+const listOf = (d: any): any[] =>
+  Array.isArray(d) ? d : arr(pick(d, 'items', 'tasks', 'incidents', 'results', 'data', 'records'))
+const flagsOf = (t: any): string[] => {
+  const f = pick(t, 'health_flags', 'healthFlags', 'flags')
+  if (Array.isArray(f)) return f.map(String)
+  if (typeof f === 'string' && f) { try { const p = JSON.parse(f); return Array.isArray(p) ? p.map(String) : [f] } catch { return f.split(',').filter(Boolean) } }
+  return []
+}
+const pct = (v: any): string => {
+  const n = num(v)
+  if (n === null) return '—'
+  return `${(n <= 1 ? n * 100 : n).toFixed(1)}%`
+}
+const fmtTime = (v: any) => (v ? String(v).replace('T', ' ').slice(0, 19) : '—')
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+const PLATFORMS = [
+  { value: 'chatgpt', label: 'ChatGPT' },
+  { value: 'gemini', label: 'Gemini' },
+  { value: 'perplexity', label: 'Perplexity' },
+]
+const EXEC_LABEL: Record<string, string> = { pending: '未执行', running: '执行中', collected: '已采集', collect_failed: '采集失败', stuck: '卡住' }
+const ANA_LABEL: Record<string, string> = { not_started: '未分析', analyzing: '分析中', analyzed: '已分析', analysis_failed: '分析失败', evidence_invalid: '证据无效' }
+const FLAG_LABEL: Record<string, string> = {
+  missing: '缺失', collect_failed: '采集失败', analysis_failed: '分析失败', analysis_missing: '未分析',
+  stuck: '卡住', duplicate_attempt: '重复执行', evidence_mismatch: '证据不一致',
+  snapshot_mismatch: '快照差错', overdue: '逾期风险',
+}
+const ACTION_LABEL: Record<string, string> = {
+  retry_collect: '补采重试', reparse: '重新解析', mark_invalid: '标记无效', resync_snapshot: '重同步快照',
+}
+const defaultAction = (type: string) =>
+  type === 'snapshot_mismatch' ? 'resync_snapshot'
+  : ['analysis_failed', 'evidence_mismatch', 'analysis_missing'].includes(type) ? 'reparse'
+  : 'retry_collect'
+
+type View = 'overview' | 'tasks' | 'incidents' | 'detail'
+
+export default function App() {
+  const [view, setView] = useState<View>('overview')
+  const [filters, setFilters] = useState<Filters>({ brand_id: '', product_id: '', platform: '', date_from: '', date_to: '' })
+  const [overview, setOverview] = useState<any>(null)
+  const [tasks, setTasks] = useState<any[]>([])
+  const [taskTotal, setTaskTotal] = useState<number | null>(null)
+  const [page, setPage] = useState(1)
+  const [taskExtra, setTaskExtra] = useState({ execution_status: '', analysis_status: '', health_flag: '' })
+  const [detail, setDetail] = useState<any>(null)
+  const [detailId, setDetailId] = useState<string | number | null>(null)
+  const [incidents, setIncidents] = useState<any[]>([])
+  const [incFilter, setIncFilter] = useState({ status: 'open', type: '' })
+  const [health, setHealth] = useState<any>(null)
+  const [meta, setMeta] = useState<{ brands: any[]; products: any[] }>({ brands: [], products: [] })
+  const [loading, setLoading] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+  const [progress, setProgress] = useState('')
+  const [toasts, setToasts] = useState<{ id: number; text: string; kind: 'ok' | 'err' }[]>([])
+  const [mode, setMode] = useState('mock')
+  const [lastResolution, setLastResolution] = useState<any>(null)
+  const toastId = useRef(0)
+
+  const toast = useCallback((text: string, kind: 'ok' | 'err' = 'ok') => {
+    const id = ++toastId.current
+    setToasts((t) => [...t, { id, text, kind }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000)
+  }, [])
+
+  const loadOverview = useCallback(async (f: Filters) => {
+    const d = await api.overview(f)
+    setOverview(d)
+    const brands = arr(pick(d, 'brands') ?? pick(d, 'by_brand')).map((b: any) => ({ id: b.brand_id ?? b.id, name: b.brand_name ?? b.name }))
+    const products = arr(pick(d, 'products') ?? pick(d?.filters, 'products'))
+    if (brands.length || products.length) setMeta((m) => ({ brands: brands.length ? brands : m.brands, products: products.length ? products : m.products }))
+    return d
+  }, [])
+
+  const loadTasks = useCallback(async (f: Filters, extra = taskExtra, p = page) => {
+    const d = await api.tasks(f, { ...extra, page: p, page_size: 20 })
+    const items = listOf(d)
+    setTasks(items)
+    setTaskTotal(num(pick(d, 'total', 'count', 'total_count')) ?? items.length)
+    // 从真实任务行推导品牌/产品选项（后端未提供元数据接口时）
+    const bMap = new Map<string, any>(); const pMap = new Map<string, any>()
+    items.forEach((t) => {
+      const bid = pick(t, 'brand_id') ?? t.brand?.id; const bname = pick(t, 'brand_name') ?? t.brand?.name
+      if (bid !== undefined && bname) bMap.set(String(bid), { id: bid, name: bname })
+      const pid = pick(t, 'product_id') ?? t.product?.id; const pname = pick(t, 'product_name') ?? t.product?.name
+      if (pid !== undefined && pname) pMap.set(String(pid), { id: pid, name: pname })
+    })
+    if (bMap.size || pMap.size) setMeta((m) => ({
+      brands: m.brands.length ? m.brands : [...bMap.values()],
+      products: m.products.length ? m.products : [...pMap.values()],
+    }))
+    return d
+  }, [taskExtra, page])
+
+  const loadIncidents = useCallback(async (flt = incFilter) => {
+    const d = await api.incidents({ status: flt.status || undefined, type: flt.type || undefined, incident_type: flt.type || undefined, page: 1, page_size: 100 })
+    setIncidents(listOf(d))
+    return d
+  }, [incFilter])
+
+  const refreshAll = useCallback(async (f = filters) => {
+    setError('')
+    const results = await Promise.allSettled([loadOverview(f), loadTasks(f), loadIncidents()])
+    const failed = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[]
+    if (failed.length === results.length) setError(errMsg(failed[0].reason))
+    else if (failed.length) toast(`部分数据加载失败：${errMsg(failed[0].reason)}`, 'err')
+  }, [filters, loadOverview, loadTasks, loadIncidents, toast])
+
+  useEffect(() => {
+    setLoading('init')
+    api.health().then(setHealth).catch(() => setHealth(null))
+    // 可选元数据接口（存在才用）
+    ;(async () => {
+      const all = await api.optional('/tasks?page=1&page_size=200')
+      const items = listOf(all)
+      const bMap = new Map<string, any>(); const pMap = new Map<string, any>()
+      items.forEach((t: any) => {
+        if (t.brand_id !== undefined && t.brand_name) bMap.set(String(t.brand_id), { id: t.brand_id, name: t.brand_name })
+        if (t.product_id != null && t.product_name) pMap.set(String(t.product_id), { id: t.product_id, name: t.product_name })
+      })
+      if (bMap.size || pMap.size) setMeta((m) => ({
+        brands: m.brands.length ? m.brands : [...bMap.values()],
+        products: m.products.length ? m.products : [...pMap.values()],
+      }))
+    })()
+    refreshAll().finally(() => setLoading(''))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const applyFilters = async (f: Filters) => {
+    setFilters(f); setPage(1); setLoading('filter')
+    try { await Promise.all([loadOverview(f), loadTasks(f, taskExtra, 1)]) }
+    catch (e) { setError(errMsg(e)) } finally { setLoading('') }
+  }
+
+  /** 通用写操作：防重复点击 + job 轮询 + 完成后刷新真实数据 */
+  const runAction = async (key: string, label: string, fn: () => Promise<any>, after?: (result: any) => Promise<void>) => {
+    if (busy) return
+    setBusy(key); setProgress('')
+    try {
+      const resp = await fn()
+      const result = await waitForJob(resp, (job) => {
+        const p = pick(job, 'progress')
+        setProgress(`${label}进行中${p !== undefined ? `（进度 ${typeof p === 'number' && p <= 1 ? Math.round(p * 100) + '%' : p + '%'}）` : ''}…`)
+      })
+      toast(`${label}完成`)
+      if (after) await after(result); else await refreshAll()
+      return result
+    } catch (e) {
+      const jobNote = e instanceof ApiError && e.detail ? '' : ''
+      toast(`${label}失败：${errMsg(e)}${jobNote}`, 'err')
+      setError(`${label}失败：${errMsg(e)}`)
+    } finally { setBusy(''); setProgress('') }
+  }
+
+  const openDetail = async (id: string | number) => {
+    setDetailId(id); setView('detail'); setLoading('detail'); setError('')
+    try { setDetail(await api.task(id)) }
+    catch (e) { setError(`加载任务详情失败：${errMsg(e)}`); setDetail(null) }
+    finally { setLoading('') }
+  }
+
+  /* ---------- 总览归一化 ---------- */
+  const m = overview?.metrics ?? overview ?? {}
+  const expected = num(pick(m, 'expected', 'expected_tasks', 'expected_count', 'total_expected'))
+  const validDone = num(pick(m, 'valid_done', 'valid_completed', 'completed', 'done'))
+  const abnormal = num(pick(m, 'abnormal', 'abnormal_tasks', 'abnormal_count'))
+  const byPlatform: any[] = arr(pick(overview, 'by_platform', 'platform_breakdown', 'platforms', 'byPlatform') ?? pick(m, 'by_platform', 'platform_breakdown'))
+  const maxMention = Math.max(0.0001, ...byPlatform.map((p) => { const v = num(pick(p, 'mention_rate')) ?? 0; return v <= 1 ? v : v / 100 }))
+
+  const detailNorm = useMemo(() => {
+    if (!detail) return null
+    const t = detail.task ?? detail
+    const collection = pick(detail, 'collection', 'collection_record') ?? pick(t, 'collection', 'collection_record') ?? {}
+    const attempts = arr(pick(detail, 'attempts', 'attempt_history') ?? pick(t, 'attempts'))
+    const currentAttempt = attempts.find((a) => String(a.id) === String(pick(t, 'current_attempt_id'))) ?? attempts[attempts.length - 1]
+    const raw = pick(detail, 'raw_answer') ?? pick(t, 'raw_answer') ?? pick(collection, 'raw_answer') ?? pick(currentAttempt, 'raw_answer') ?? pick(currentAttempt?.collection_record, 'raw_answer')
+    const analysis = pick(detail, 'current_analysis', 'analysis', 'latest_analysis') ?? pick(t, 'current_analysis', 'analysis')
+    const analyses = arr(pick(detail, 'analyses', 'analysis_history', 'analysis_results') ?? pick(t, 'analyses', 'analysis_results'))
+    const incs = arr(pick(detail, 'incidents') ?? pick(t, 'incidents'))
+    return { t, collection, attempts, raw, analysis, analyses: analyses.length ? analyses : analysis ? [analysis] : [], incs }
+  }, [detail])
+
+  const renderHighlighted = (raw: string, evidence?: string) => {
+    if (!evidence) return <>{raw}</>
+    const idx = raw.indexOf(evidence)
+    if (idx < 0) return <>{raw}<div className="warn-note">⚠ 证据原文未在原始回答中找到逐字子串（证据不一致），已按后端校验状态展示。</div></>
+    return <>{raw.slice(0, idx)}<mark>{evidence}</mark>{raw.slice(idx + evidence.length)}</>
+  }
+
+  const badge = (kind: string, value?: string) => {
+    if (!value) return <span className="badge gray">—</span>
+    const label = kind === 'exec' ? EXEC_LABEL[value] : kind === 'ana' ? ANA_LABEL[value] : FLAG_LABEL[value]
+    const cls = ['collected', 'analyzed'].includes(value) ? 'green'
+      : ['collect_failed', 'analysis_failed', 'evidence_invalid', 'stuck'].includes(value) || kind === 'flag' ? 'red'
+      : ['running', 'analyzing'].includes(value) ? 'blue' : 'gray'
+    return <span className={`badge ${cls}`} title={value}>{label ?? value}</span>
+  }
+
+  const filterBar = (
+    <div className="card filter-bar">
+      <label>品牌
+        <select value={filters.brand_id} onChange={(e) => applyFilters({ ...filters, brand_id: e.target.value })}>
+          <option value="">全部品牌</option>
+          {meta.brands.map((b: any) => <option key={String(b.id ?? b.brand_id)} value={String(b.id ?? b.brand_id)}>{b.name ?? b.brand_name}</option>)}
+        </select>
+      </label>
+      <label>产品
+        <select value={filters.product_id} onChange={(e) => applyFilters({ ...filters, product_id: e.target.value })}>
+          <option value="">全部产品</option>
+          {meta.products.map((p: any) => <option key={String(p.id ?? p.product_id)} value={String(p.id ?? p.product_id)}>{p.name ?? p.product_name}</option>)}
+        </select>
+      </label>
+      <label>AI 平台
+        <select value={filters.platform} onChange={(e) => applyFilters({ ...filters, platform: e.target.value })}>
+          <option value="">全部平台</option>
+          {PLATFORMS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+        </select>
+      </label>
+      <label>起始日期<input type="date" value={filters.date_from} onChange={(e) => applyFilters({ ...filters, date_from: e.target.value })} /></label>
+      <label>结束日期<input type="date" value={filters.date_to} onChange={(e) => applyFilters({ ...filters, date_to: e.target.value })} /></label>
+      {(filters.brand_id || filters.product_id || filters.platform || filters.date_from || filters.date_to) && (
+        <button className="btn ghost" onClick={() => applyFilters({ brand_id: '', product_id: '', platform: '', date_from: '', date_to: '' })}>清除筛选</button>
+      )}
+      {loading === 'filter' && <span className="muted">加载中…</span>}
+    </div>
+  )
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <div className="seal" aria-hidden="true">巡</div>
+          <div>
+            <h1>AI 数据采集与分析工作台</h1>
+            <p className="subtitle">监测品牌与产品在各 AI 平台回答中的表现，每条结论都能回到原文核对。</p>
+          </div>
+        </div>
+        <div className="health">
+          {health ? <span className="badge green">后端已连接{(health.analyzer_mode ?? health.mode) ? `，${String(health.analyzer_mode ?? health.mode)} 解析模式` : ''}</span>
+            : <span className="badge red">后端未连接（8000 端口）</span>}
+        </div>
+      </header>
+
+      <section className="principles" aria-label="工作台三条底线">
+        <div><b>状态正确</b><span>执行、分析、健康三维分离，完成率以应有任务为分母。</span></div>
+        <div><b>证据追溯</b><span>结论附证据原文并在原始回答中高亮，引用不得超出采集来源。</span></div>
+        <div><b>故障恢复</b><span>巡检逐条核对，异常可补采、重解析，修复前后留痕。</span></div>
+      </section>
+
+      <nav className="tabs">
+        {([['overview', '总览'], ['tasks', '任务列表'], ['incidents', '异常中心']] as [View, string][]).map(([v, label]) => (
+          <button key={v} className={view === v || (v === 'tasks' && view === 'detail') ? 'tab active' : 'tab'}
+            onClick={() => { setView(v); if (v === 'incidents') loadIncidents().catch((e) => setError(errMsg(e))) }}>{label}</button>
+        ))}
+        <div className="tab-actions">
+          <button className="btn primary" disabled={!!busy} onClick={() => runAction('import', '加载测试数据', () => api.importSeed())}>
+            {busy === 'import' ? '加载中…' : '加载测试数据'}
+          </button>
+          <button className="btn" disabled={!!busy} onClick={() => runAction('inspect', '运行巡检', () => api.runInspection())}>
+            {busy === 'inspect' ? '巡检中…' : '运行巡检'}
+          </button>
+          <button className="btn ghost" disabled={!!busy} onClick={() => refreshAll()}>刷新</button>
+        </div>
+      </nav>
+
+      {progress && <div className="banner info">{progress}</div>}
+      {error && (
+        <div className="banner error">
+          <span>{error}</span>
+          <button className="btn ghost small" onClick={() => { setError(''); refreshAll() }}>重试</button>
+          <button className="btn ghost small" onClick={() => setError('')}>关闭</button>
+        </div>
+      )}
+
+      {view === 'overview' && (
+        <main>
+          {filterBar}
+          {loading === 'init' && !overview ? <div className="card muted">正在从后端加载总览…</div> : (
+            <>
+              {expected === 0 && (
+                <div className="card empty">
+                  <p>当前筛选下应有任务数为 0。若尚未导入数据，请点击右上角「加载测试数据」；若已导入，请放宽筛选条件。</p>
+                </div>
+              )}
+              <section className="metrics">
+                {[
+                  ['应有任务数', expected ?? '—', 'expected_tasks 集合'],
+                  ['有效完成数', validDone ?? '—', '采集成功+分析成功+证据校验通过'],
+                  ['异常任务数', abnormal ?? '—', 'health_flags 非空（多 flag 计 1）'],
+                  ['完成率', pct(pick(m, 'completion_rate')), '有效完成 / 应有任务'],
+                  ['提及率', validDone === 0 ? '—（无有效完成）' : pct(pick(m, 'mention_rate')), '提及数 / 有效完成数'],
+                  ['推荐率', validDone === 0 ? '—（无有效完成）' : pct(pick(m, 'recommended_rate')), '推荐数 / 有效完成数'],
+                ].map(([label, value, note]) => (
+                  <div className="card metric" key={label as string}>
+                    <div className="metric-label">{label}</div>
+                    <div className="metric-value">{value}</div>
+                    <div className="metric-note">{note}</div>
+                  </div>
+                ))}
+              </section>
+              <div className="card submetrics">
+                <span>已执行 <b>{num(pick(m, 'executed', 'executed_count')) ?? '—'}</b></span>
+                <span>已采集 <b>{num(pick(m, 'collected', 'collected_count')) ?? '—'}</b></span>
+                <span>已分析 <b>{num(pick(m, 'analyzed', 'analyzed_count')) ?? '—'}</b></span>
+                <span className="muted">口径：提及率/推荐率分母为有效完成数（非应有任务）；完成率分母为应有任务。未完成任务不计入提及判定。</span>
+              </div>
+
+              <section className="card">
+                <h2>按 AI 平台对比 · 提及率</h2>
+                {byPlatform.length === 0 ? <p className="muted">后端暂未返回按平台对比数据（by_platform 为空）。加载测试数据后刷新查看。</p> : (
+                  <div className="bars">
+                    {byPlatform.map((p, i) => {
+                      const name = pick(p, 'platform_name', 'name', 'platform', 'code') ?? `平台 ${i + 1}`
+                      const rate = num(pick(p, 'mention_rate'))
+                      const ratio = rate === null ? 0 : (rate <= 1 ? rate : rate / 100)
+                      const vd = num(pick(p, 'valid_done', 'valid_completed'))
+                      const mentioned = num(pick(p, 'mentioned', 'mentioned_count', 'brand_mentioned_count', 'mention_count'))
+                      return (
+                        <div className="bar-row" key={i}>
+                          <div className="bar-name">{String(name)}</div>
+                          <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.max(0, Math.min(100, (ratio / maxMention) * 100))}%` }} /></div>
+                          <div className="bar-val">{vd === 0 ? '—（无有效完成）' : pct(rate)}
+                            <span className="muted">{mentioned !== null && vd !== null ? `（${mentioned}/${vd}）` : vd !== null ? `（有效完成 ${vd}）` : ''}</span>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </main>
+      )}
+
+      {view === 'tasks' && (
+        <main>
+          {filterBar}
+          <div className="card filter-bar">
+            <label>执行状态
+              <select value={taskExtra.execution_status} onChange={async (e) => { const x = { ...taskExtra, execution_status: e.target.value }; setTaskExtra(x); setPage(1); try { await loadTasks(filters, x, 1) } catch (err) { setError(errMsg(err)) } }}>
+                <option value="">全部</option>{Object.entries(EXEC_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select></label>
+            <label>分析状态
+              <select value={taskExtra.analysis_status} onChange={async (e) => { const x = { ...taskExtra, analysis_status: e.target.value }; setTaskExtra(x); setPage(1); try { await loadTasks(filters, x, 1) } catch (err) { setError(errMsg(err)) } }}>
+                <option value="">全部</option>{Object.entries(ANA_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select></label>
+            <label>健康标记
+              <select value={taskExtra.health_flag} onChange={async (e) => { const x = { ...taskExtra, health_flag: e.target.value }; setTaskExtra(x); setPage(1); try { await loadTasks(filters, x, 1) } catch (err) { setError(errMsg(err)) } }}>
+                <option value="">全部</option>{Object.entries(FLAG_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select></label>
+            <span className="muted">共 {taskTotal ?? '—'} 条</span>
+          </div>
+          <div className="card table-wrap">
+            {tasks.length === 0 ? <p className="muted">暂无任务。尚未导入时请先「加载测试数据」，或调整筛选条件。</p> : (
+              <table>
+                <thead><tr><th>业务键</th><th>资产</th><th>平台</th><th>业务日期</th><th>用户提问</th><th>执行</th><th>分析</th><th>健康标记</th><th>尝试</th><th>最近失败原因</th></tr></thead>
+                <tbody>
+                  {tasks.map((t, i) => {
+                    const id = pick(t, 'id', 'task_id')
+                    return (
+                      <tr key={String(id ?? i)} className="clickable" onClick={() => id !== undefined && openDetail(id)}>
+                        <td className="mono small">{String(pick(t, 'task_key') ?? id ?? '—')}</td>
+                        <td>{String(pick(t, 'asset_name') ?? t.asset?.name ?? pick(t, 'product_name', 'brand_name') ?? '—')}</td>
+                        <td>{String(pick(t, 'platform_name', 'platform', 'platform_code') ?? t.platform?.name ?? '—')}</td>
+                        <td>{String(pick(t, 'business_date', 'date') ?? '—').slice(0, 10)}</td>
+                        <td className="question">{String(pick(t, 'question', 'question_text') ?? t.intent?.question_text ?? '—')}</td>
+                        <td>{badge('exec', pick(t, 'execution_status'))}</td>
+                        <td>{badge('ana', pick(t, 'analysis_status'))}</td>
+                        <td>{flagsOf(t).length ? flagsOf(t).map((f) => <span key={f}>{badge('flag', f)} </span>) : <span className="muted">无</span>}</td>
+                        <td>{num(pick(t, 'attempt_count', 'attempts_count', 'attempts')) ?? arr(t.attempts).length ?? '—'}</td>
+                        <td className="small">{String(pick(t, 'last_failure_reason', 'latest_failure_reason', 'failure_reason') ?? '—')}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
+            <div className="pager">
+              <button className="btn ghost small" disabled={page <= 1} onClick={async () => { const p = page - 1; setPage(p); try { await loadTasks(filters, taskExtra, p) } catch (e) { setError(errMsg(e)) } }}>上一页</button>
+              <span>第 {page} 页{taskTotal !== null ? ` / 共 ${Math.max(1, Math.ceil(taskTotal / 20))} 页` : ''}</span>
+              <button className="btn ghost small" disabled={taskTotal !== null && page * 20 >= taskTotal} onClick={async () => { const p = page + 1; setPage(p); try { await loadTasks(filters, taskExtra, p) } catch (e) { setError(errMsg(e)) } }}>下一页</button>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {view === 'detail' && (
+        <main>
+          <button className="btn ghost" onClick={() => setView('tasks')}>返回任务列表</button>
+          {loading === 'detail' ? <div className="card muted">加载详情…</div> : !detailNorm ? (
+            <div className="card empty">详情加载失败，见上方错误提示，可重试。</div>
+          ) : (
+            <>
+              <section className="card">
+                <h2>{String(pick(detailNorm.t, 'asset_name') ?? detailNorm.t.asset?.name ?? '任务详情')}
+                  <span className="mono small muted"> {String(pick(detailNorm.t, 'task_key') ?? '')}</span></h2>
+                <div className="detail-meta">
+                  <span>平台：{String(pick(detailNorm.t, 'platform_name', 'platform', 'platform_code') ?? detailNorm.t.platform?.name ?? '—')}</span>
+                  <span>业务日期：{String(pick(detailNorm.t, 'business_date', 'date') ?? '—').slice(0, 10)}</span>
+                  <span>提问：{String(pick(detailNorm.t, 'question', 'question_text') ?? detailNorm.t.intent?.question_text ?? '—')}</span>
+                  <span>{badge('exec', pick(detailNorm.t, 'execution_status'))} {badge('ana', pick(detailNorm.t, 'analysis_status'))}
+                    {flagsOf(detailNorm.t).map((f) => <span key={f}> {badge('flag', f)}</span>)}</span>
+                </div>
+                <div className="actions">
+                  <label>解析模式
+                    <select value={mode} onChange={(e) => setMode(e.target.value)}>
+                      <option value="mock">Mock（确定性规则）</option>
+                      <option value="live">Live（真实模型）</option>
+                    </select></label>
+                  <button className="btn primary" disabled={!!busy || detailId === null || !detailNorm.raw}
+                    title={detailNorm.raw ? '' : '尚无原始回答，请先补采'}
+                    onClick={() => runAction('reanalyze', '重新解析', () => api.reanalyze(detailId!, mode), async () => { setDetail(await api.task(detailId!)); await loadOverview(filters) })}>
+                    {busy === 'reanalyze' ? '解析中…' : '重新解析'}</button>
+                  <button className="btn" disabled={!!busy || detailId === null || detailNorm.t.execution_status === 'collected'}
+                    title={detailNorm.t.execution_status === 'collected' ? '已采集成功，如需更新结论请重新解析' : ''}
+                    onClick={() => runAction('retry', '补采重试', () => api.retryTask(detailId!), async () => { setDetail(await api.task(detailId!)); await refreshAll() })}>
+                    {busy === 'retry' ? '重试中…' : '补采重试'}</button>
+                </div>
+              </section>
+
+              <div className="grid-2">
+                <section className="card">
+                  <h3>原始回答（证据高亮）</h3>
+                  {detailNorm.raw ? <div className="raw">{renderHighlighted(String(detailNorm.raw), detailNorm.analysis?.evidence_text)}</div>
+                    : <p className="muted">暂无原始回答（尚未采集成功）。可点击「补采重试」。</p>}
+                  <h3>引用链接</h3>
+                  {(() => {
+                    const cites = arr(pick(detailNorm.analysis, 'citation_urls') ?? pick(detailNorm.collection, 'citation_urls') ?? pick(detailNorm.t, 'citation_urls'))
+                    return cites.length ? <ul className="cites">{cites.map((c: any, i: number) => {
+                      const url = typeof c === 'string' ? c : c.url ?? c.href ?? JSON.stringify(c)
+                      return <li key={i}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>
+                    })}</ul> : <p className="muted">无引用链接</p>
+                  })()}
+                </section>
+
+                <section className="card">
+                  <h3>结构化结论{detailNorm.analysis?.mode ? `（${String(detailNorm.analysis.mode).toUpperCase()}${detailNorm.analysis.model_name ? ` · ${detailNorm.analysis.model_name}` : ''}）` : ''}</h3>
+                  {!detailNorm.analysis ? <p className="muted">暂无分析结果。可点击「重新解析」触发 AI 解析。</p> : (
+                    <dl className="kv">
+                      <dt>摘要</dt><dd>{detailNorm.analysis.summary ?? '—'}</dd>
+                      <dt>品牌提及</dt><dd>{detailNorm.analysis.brand_mentioned === undefined ? '—' : detailNorm.analysis.brand_mentioned ? '是' : '否'}</dd>
+                      <dt>被推荐</dt><dd>{detailNorm.analysis.recommended === undefined ? '—' : detailNorm.analysis.recommended ? '是' : '否'}</dd>
+                      <dt>证据原文</dt><dd>{detailNorm.analysis.evidence_text ?? '—'}</dd>
+                      <dt>风险标记</dt><dd>{arr(detailNorm.analysis.risk_flags).length ? arr(detailNorm.analysis.risk_flags).join('、') : '无'}</dd>
+                      <dt>校验状态</dt><dd>{detailNorm.analysis.validation_status ?? '—'}
+                        {arr(detailNorm.analysis.validation_errors).length ? `（${arr(detailNorm.analysis.validation_errors).map((x: any) => typeof x === 'string' ? x : JSON.stringify(x)).join('；')}）` : ''}</dd>
+                    </dl>
+                  )}
+                  {detailNorm.analyses.length > 1 && (
+                    <>
+                      <h3>历次解析对比（{detailNorm.analyses.length} 次）</h3>
+                      <div className="table-wrap"><table>
+                        <thead><tr><th>时间</th><th>模式/模型</th><th>提及</th><th>推荐</th><th>校验</th><th>摘要</th></tr></thead>
+                        <tbody>{detailNorm.analyses.map((a: any, i: number) => (
+                          <tr key={i}><td className="small">{fmtTime(pick(a, 'created_at'))}</td>
+                            <td className="small">{String(a.mode ?? '—')}{a.model_name ? ` / ${a.model_name}` : ''}</td>
+                            <td>{a.brand_mentioned ? '是' : '否'}</td><td>{a.recommended ? '是' : '否'}</td>
+                            <td>{a.validation_status ?? '—'}</td><td className="question">{a.summary ?? '—'}</td></tr>
+                        ))}</tbody>
+                      </table></div>
+                    </>
+                  )}
+                </section>
+              </div>
+
+              <section className="card">
+                <h3>执行历史（attempt，共 {detailNorm.attempts.length} 次）</h3>
+                {detailNorm.attempts.length === 0 ? <p className="muted">暂无执行记录（任务未执行）。</p> : (
+                  <ol className="timeline">
+                    {detailNorm.attempts.map((a: any, i: number) => (
+                      <li key={String(a.id ?? i)}>
+                        <b>#{pick(a, 'attempt_no') ?? i + 1}</b> <span className={`badge ${a.status === 'succeeded' ? 'green' : a.status === 'failed' ? 'red' : 'blue'}`}>{String(a.status ?? '—')}</span>
+                        {String(a.id) === String(pick(detailNorm.t, 'current_attempt_id')) && <span className="badge blue">当前有效</span>}
+                        <span className="muted small"> {fmtTime(pick(a, 'started_at'))} → {fmtTime(pick(a, 'finished_at'))}</span>
+                        {pick(a, 'failure_reason') && <div className="small">失败原因：{String(pick(a, 'failure_reason'))}</div>}
+                        {pick(a, 'content_hash') && <div className="mono small muted">hash: {String(pick(a, 'content_hash')).slice(0, 16)}…</div>}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {detailNorm.incs.length > 0 && (
+                  <>
+                    <h3>关联异常</h3>
+                    <ul>{detailNorm.incs.map((x: any, i: number) => (
+                      <li key={i}>{badge('flag', pick(x, 'incident_type', 'type'))} <span className="muted small">{String(x.status ?? '')} · {fmtTime(pick(x, 'detected_at'))}</span></li>
+                    ))}</ul>
+                  </>
+                )}
+              </section>
+            </>
+          )}
+        </main>
+      )}
+
+      {view === 'incidents' && (
+        <main>
+          <div className="card filter-bar">
+            <label>状态
+              <select value={incFilter.status} onChange={async (e) => { const x = { ...incFilter, status: e.target.value }; setIncFilter(x); try { await loadIncidents(x) } catch (err) { setError(errMsg(err)) } }}>
+                <option value="open">待处理（open）</option><option value="resolved">已解决（resolved）</option><option value="">全部</option>
+              </select></label>
+            <label>类型
+              <select value={incFilter.type} onChange={async (e) => { const x = { ...incFilter, type: e.target.value }; setIncFilter(x); try { await loadIncidents(x) } catch (err) { setError(errMsg(err)) } }}>
+                <option value="">全部类型</option>{Object.entries(FLAG_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select></label>
+            <button className="btn" disabled={!!busy} onClick={() => runAction('inspect', '运行巡检', () => api.runInspection())}>
+              {busy === 'inspect' ? '巡检中…' : '运行巡检'}</button>
+            <span className="muted">共 {incidents.length} 条</span>
+          </div>
+
+          {lastResolution && (
+            <div className="card resolution">
+              <h3>最近一次修复结果</h3>
+              <pre>{JSON.stringify(lastResolution, null, 2)}</pre>
+            </div>
+          )}
+
+          {incidents.length === 0 ? (
+            <div className="card empty">当前筛选下无异常记录。若尚未巡检，请点击「运行巡检」；巡检后仍为空说明未发现此类异常。</div>
+          ) : Object.entries(
+            incidents.reduce((g: Record<string, any[]>, x) => {
+              const t = String(pick(x, 'incident_type', 'type') ?? 'unknown')
+              ;(g[t] = g[t] || []).push(x); return g
+            }, {}),
+          ).map(([type, group]) => (
+            <section className="card" key={type}>
+              <h2>{FLAG_LABEL[type] ?? type} <span className="muted small">（{type} · {group.length} 条）</span></h2>
+              <div className="table-wrap"><table>
+                <thead><tr><th>任务</th><th>状态</th><th>检出时间</th><th>详情</th><th>修复动作</th><th></th></tr></thead>
+                <tbody>
+                  {group.map((x: any, i: number) => (
+                    <IncidentRow key={String(x.id ?? i)} incident={x} busy={busy}
+                      onOpenTask={(tid) => openDetail(tid)}
+                      onResolve={async (action) => {
+                        const before = { status: x.status, type }
+                        const result = await runAction(`resolve-${x.id}`, `修复（${ACTION_LABEL[action]}）`,
+                          () => api.resolveIncident(x.id, action),
+                          async () => { await loadIncidents(); await loadOverview(filters) })
+                        if (result !== undefined) {
+                          setLastResolution({
+                            incident_id: x.id, action,
+                            before: pick(result, 'before', 'before_state') ?? before,
+                            after: pick(result, 'after', 'after_state') ?? pick(result, 'incident') ?? result,
+                          })
+                        }
+                      }} />
+                  ))}
+                </tbody>
+              </table></div>
+            </section>
+          ))}
+        </main>
+      )}
+
+      <footer className="footer">
+        口径：有效完成 = 采集成功 + 分析成功 + 证据校验通过；完成率 = 有效完成/应有任务；提及率、推荐率分母为有效完成数。
+        所有按钮均调用真实后端 API（/api/v1），刷新后状态以服务端为准。
+      </footer>
+
+      <div className="toasts">
+        {toasts.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.text}</div>)}
+      </div>
+    </div>
+  )
+}
+
+function IncidentRow({ incident: x, busy, onResolve, onOpenTask }: {
+  incident: any; busy: string
+  onResolve: (action: string) => Promise<void>
+  onOpenTask: (taskId: string | number) => void
+}) {
+  const type = String(pick(x, 'incident_type', 'type') ?? '')
+  const [action, setAction] = useState(defaultAction(type))
+  const taskId = pick(x, 'task_id') ?? x.task?.id
+  const detail = pick(x, 'detail', 'detail_json', 'message', 'description')
+  return (
+    <tr>
+      <td className="mono small">
+        {String(pick(x, 'task_key') ?? x.task?.task_key ?? taskId ?? '—')}
+        {taskId !== undefined && <> <button className="btn ghost small" onClick={() => onOpenTask(taskId)}>查看任务</button></>}
+      </td>
+      <td><span className={`badge ${x.status === 'resolved' ? 'green' : 'red'}`}>{String(x.status ?? '—')}</span></td>
+      <td className="small">{fmtTime(pick(x, 'detected_at', 'created_at'))}</td>
+      <td className="small question">{detail ? (typeof detail === 'string' ? detail : JSON.stringify(detail)) : '—'}
+        {pick(x, 'resolution_action') ? <div className="muted">已用动作：{String(pick(x, 'resolution_action'))} · {fmtTime(pick(x, 'resolved_at'))}</div> : null}
+      </td>
+      <td>
+        <select value={action} onChange={(e) => setAction(e.target.value)} disabled={x.status === 'resolved'}>
+          {Object.entries(ACTION_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </td>
+      <td>
+        <button className="btn primary small" disabled={!!busy || x.status === 'resolved' || x.id === undefined}
+          onClick={() => onResolve(action)}>
+          {busy === `resolve-${x.id}` ? '修复中…' : x.status === 'resolved' ? '已解决' : '执行修复'}
+        </button>
+      </td>
+    </tr>
+  )
+}

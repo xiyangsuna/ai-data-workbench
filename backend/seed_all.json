@@ -1,0 +1,6925 @@
+{
+ "version": "seed-v1",
+ "brands": [
+  {
+   "id": 1,
+   "name": "星澜科技"
+  },
+  {
+   "id": 2,
+   "name": "青禾健康"
+  },
+  {
+   "id": 3,
+   "name": "远山出行"
+  }
+ ],
+ "products": [
+  {
+   "id": 1,
+   "brand_id": 1,
+   "name": "星澜云盘"
+  },
+  {
+   "id": 2,
+   "brand_id": 1,
+   "name": "星澜会议"
+  },
+  {
+   "id": 3,
+   "brand_id": 1,
+   "name": "星澜智写"
+  },
+  {
+   "id": 4,
+   "brand_id": 2,
+   "name": "青禾手环"
+  },
+  {
+   "id": 5,
+   "brand_id": 2,
+   "name": "青禾睡眠"
+  },
+  {
+   "id": 6,
+   "brand_id": 2,
+   "name": "青禾营养"
+  },
+  {
+   "id": 7,
+   "brand_id": 3,
+   "name": "远山导航"
+  },
+  {
+   "id": 8,
+   "brand_id": 3,
+   "name": "远山租车"
+  },
+  {
+   "id": 9,
+   "brand_id": 3,
+   "name": "远山民宿"
+  }
+ ],
+ "assets": [
+  {
+   "id": 1,
+   "brand_id": 1,
+   "product_id": 1,
+   "name": "星澜云盘",
+   "asset_type": "product"
+  },
+  {
+   "id": 2,
+   "brand_id": 1,
+   "product_id": 2,
+   "name": "星澜会议",
+   "asset_type": "product"
+  },
+  {
+   "id": 3,
+   "brand_id": 1,
+   "product_id": 3,
+   "name": "星澜智写",
+   "asset_type": "product"
+  },
+  {
+   "id": 4,
+   "brand_id": 2,
+   "product_id": 4,
+   "name": "青禾手环",
+   "asset_type": "product"
+  },
+  {
+   "id": 5,
+   "brand_id": 2,
+   "product_id": 5,
+   "name": "青禾睡眠",
+   "asset_type": "product"
+  },
+  {
+   "id": 6,
+   "brand_id": 2,
+   "product_id": 6,
+   "name": "青禾营养",
+   "asset_type": "product"
+  },
+  {
+   "id": 7,
+   "brand_id": 3,
+   "product_id": 7,
+   "name": "远山导航",
+   "asset_type": "product"
+  },
+  {
+   "id": 8,
+   "brand_id": 3,
+   "product_id": 8,
+   "name": "远山租车",
+   "asset_type": "product"
+  },
+  {
+   "id": 9,
+   "brand_id": 3,
+   "product_id": 9,
+   "name": "远山民宿",
+   "asset_type": "product"
+  },
+  {
+   "id": 10,
+   "brand_id": 1,
+   "product_id": null,
+   "name": "星澜科技",
+   "asset_type": "brand"
+  },
+  {
+   "id": 11,
+   "brand_id": 2,
+   "product_id": null,
+   "name": "青禾健康",
+   "asset_type": "brand"
+  },
+  {
+   "id": 12,
+   "brand_id": 3,
+   "product_id": null,
+   "name": "远山出行",
+   "asset_type": "brand"
+  }
+ ],
+ "platforms": [
+  {
+   "id": 1,
+   "code": "chatgpt",
+   "name": "ChatGPT"
+  },
+  {
+   "id": 2,
+   "code": "gemini",
+   "name": "Gemini"
+  },
+  {
+   "id": 3,
+   "code": "perplexity",
+   "name": "Perplexity"
+  }
+ ],
+ "connectors": [
+  {
+   "id": 1,
+   "platform_id": 1,
+   "config_json": {
+    "mode": "offline_replay"
+   },
+   "enabled": true
+  },
+  {
+   "id": 2,
+   "platform_id": 2,
+   "config_json": {
+    "mode": "offline_replay"
+   },
+   "enabled": true
+  },
+  {
+   "id": 3,
+   "platform_id": 3,
+   "config_json": {
+    "mode": "offline_replay"
+   },
+   "enabled": true
+  }
+ ],
+ "intents": [
+  {
+   "id": 1,
+   "question_text": "哪款云存储工具适合小团队协作？",
+   "intent_type": "recommendation"
+  },
+  {
+   "id": 2,
+   "question_text": "线上会议软件怎么选，稳定性最重要？",
+   "intent_type": "comparison"
+  },
+  {
+   "id": 3,
+   "question_text": "AI 写作助手有哪些值得用的？",
+   "intent_type": "recommendation"
+  },
+  {
+   "id": 4,
+   "question_text": "智能手环监测心率准不准？",
+   "intent_type": "evaluation"
+  },
+  {
+   "id": 5,
+   "question_text": "改善睡眠的智能产品推荐？",
+   "intent_type": "recommendation"
+  },
+  {
+   "id": 6,
+   "question_text": "日常营养管理用什么 App？",
+   "intent_type": "recommendation"
+  },
+  {
+   "id": 7,
+   "question_text": "自驾导航软件哪个路线规划更好？",
+   "intent_type": "comparison"
+  },
+  {
+   "id": 8,
+   "question_text": "异地租车平台哪家更靠谱？",
+   "intent_type": "trust"
+  },
+  {
+   "id": 9,
+   "question_text": "周末民宿预订平台怎么选？",
+   "intent_type": "recommendation"
+  },
+  {
+   "id": 10,
+   "question_text": "科技品牌里哪些产品口碑最好？",
+   "intent_type": "brand_awareness"
+  },
+  {
+   "id": 11,
+   "question_text": "健康科技品牌有哪些代表作？",
+   "intent_type": "brand_awareness"
+  },
+  {
+   "id": 12,
+   "question_text": "出行服务品牌哪家体验最好？",
+   "intent_type": "brand_awareness"
+  }
+ ],
+ "expected_tasks": [
+  {
+   "id": 1,
+   "task_key": "1|chatgpt|2026-12-18",
+   "asset_id": 1,
+   "platform_id": 1,
+   "intent_id": 1,
+   "business_date": "2026-12-18",
+   "execution_status": "pending",
+   "analysis_status": "not_started",
+   "current_attempt_no": null
+  },
+  {
+   "id": 2,
+   "task_key": "1|chatgpt|2026-12-19",
+   "asset_id": 1,
+   "platform_id": 1,
+   "intent_id": 1,
+   "business_date": "2026-12-19",
+   "execution_status": "pending",
+   "analysis_status": "not_started",
+   "current_attempt_no": null
+  },
+  {
+   "id": 3,
+   "task_key": "1|chatgpt|2026-12-20",
+   "asset_id": 1,
+   "platform_id": 1,
+   "intent_id": 1,
+   "business_date": "2026-12-20",
+   "execution_status": "collect_failed",
+   "analysis_status": "not_started",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 4,
+   "task_key": "1|chatgpt|2026-12-21",
+   "asset_id": 1,
+   "platform_id": 1,
+   "intent_id": 1,
+   "business_date": "2026-12-21",
+   "execution_status": "collect_failed",
+   "analysis_status": "not_started",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 5,
+   "task_key": "1|gemini|2026-12-18",
+   "asset_id": 1,
+   "platform_id": 2,
+   "intent_id": 1,
+   "business_date": "2026-12-18",
+   "execution_status": "stuck",
+   "analysis_status": "not_started",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 6,
+   "task_key": "1|gemini|2026-12-19",
+   "asset_id": 1,
+   "platform_id": 2,
+   "intent_id": 1,
+   "business_date": "2026-12-19",
+   "execution_status": "stuck",
+   "analysis_status": "not_started",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 7,
+   "task_key": "1|gemini|2026-12-20",
+   "asset_id": 1,
+   "platform_id": 2,
+   "intent_id": 1,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 8,
+   "task_key": "1|gemini|2026-12-21",
+   "asset_id": 1,
+   "platform_id": 2,
+   "intent_id": 1,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 9,
+   "task_key": "1|perplexity|2026-12-18",
+   "asset_id": 1,
+   "platform_id": 3,
+   "intent_id": 1,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "not_started",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 10,
+   "task_key": "1|perplexity|2026-12-19",
+   "asset_id": 1,
+   "platform_id": 3,
+   "intent_id": 1,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "not_started",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 11,
+   "task_key": "1|perplexity|2026-12-20",
+   "asset_id": 1,
+   "platform_id": 3,
+   "intent_id": 1,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "evidence_invalid",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 12,
+   "task_key": "1|perplexity|2026-12-21",
+   "asset_id": 1,
+   "platform_id": 3,
+   "intent_id": 1,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "evidence_invalid",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 13,
+   "task_key": "2|chatgpt|2026-12-18",
+   "asset_id": 2,
+   "platform_id": 1,
+   "intent_id": 2,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analysis_failed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 14,
+   "task_key": "2|chatgpt|2026-12-19",
+   "asset_id": 2,
+   "platform_id": 1,
+   "intent_id": 2,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 15,
+   "task_key": "2|chatgpt|2026-12-20",
+   "asset_id": 2,
+   "platform_id": 1,
+   "intent_id": 2,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 16,
+   "task_key": "2|chatgpt|2026-12-21",
+   "asset_id": 2,
+   "platform_id": 1,
+   "intent_id": 2,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 17,
+   "task_key": "2|gemini|2026-12-18",
+   "asset_id": 2,
+   "platform_id": 2,
+   "intent_id": 2,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 18,
+   "task_key": "2|gemini|2026-12-19",
+   "asset_id": 2,
+   "platform_id": 2,
+   "intent_id": 2,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 19,
+   "task_key": "2|gemini|2026-12-20",
+   "asset_id": 2,
+   "platform_id": 2,
+   "intent_id": 2,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 20,
+   "task_key": "2|gemini|2026-12-21",
+   "asset_id": 2,
+   "platform_id": 2,
+   "intent_id": 2,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 21,
+   "task_key": "2|perplexity|2026-12-18",
+   "asset_id": 2,
+   "platform_id": 3,
+   "intent_id": 2,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 22,
+   "task_key": "2|perplexity|2026-12-19",
+   "asset_id": 2,
+   "platform_id": 3,
+   "intent_id": 2,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 23,
+   "task_key": "2|perplexity|2026-12-20",
+   "asset_id": 2,
+   "platform_id": 3,
+   "intent_id": 2,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 24,
+   "task_key": "2|perplexity|2026-12-21",
+   "asset_id": 2,
+   "platform_id": 3,
+   "intent_id": 2,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 25,
+   "task_key": "3|chatgpt|2026-12-18",
+   "asset_id": 3,
+   "platform_id": 1,
+   "intent_id": 3,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 26,
+   "task_key": "3|chatgpt|2026-12-19",
+   "asset_id": 3,
+   "platform_id": 1,
+   "intent_id": 3,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 27,
+   "task_key": "3|chatgpt|2026-12-20",
+   "asset_id": 3,
+   "platform_id": 1,
+   "intent_id": 3,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 28,
+   "task_key": "3|chatgpt|2026-12-21",
+   "asset_id": 3,
+   "platform_id": 1,
+   "intent_id": 3,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 29,
+   "task_key": "3|gemini|2026-12-18",
+   "asset_id": 3,
+   "platform_id": 2,
+   "intent_id": 3,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 30,
+   "task_key": "3|gemini|2026-12-19",
+   "asset_id": 3,
+   "platform_id": 2,
+   "intent_id": 3,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 31,
+   "task_key": "3|gemini|2026-12-20",
+   "asset_id": 3,
+   "platform_id": 2,
+   "intent_id": 3,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 32,
+   "task_key": "3|gemini|2026-12-21",
+   "asset_id": 3,
+   "platform_id": 2,
+   "intent_id": 3,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 33,
+   "task_key": "3|perplexity|2026-12-18",
+   "asset_id": 3,
+   "platform_id": 3,
+   "intent_id": 3,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 34,
+   "task_key": "3|perplexity|2026-12-19",
+   "asset_id": 3,
+   "platform_id": 3,
+   "intent_id": 3,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 35,
+   "task_key": "3|perplexity|2026-12-20",
+   "asset_id": 3,
+   "platform_id": 3,
+   "intent_id": 3,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 36,
+   "task_key": "3|perplexity|2026-12-21",
+   "asset_id": 3,
+   "platform_id": 3,
+   "intent_id": 3,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 37,
+   "task_key": "4|chatgpt|2026-12-18",
+   "asset_id": 4,
+   "platform_id": 1,
+   "intent_id": 4,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 38,
+   "task_key": "4|chatgpt|2026-12-19",
+   "asset_id": 4,
+   "platform_id": 1,
+   "intent_id": 4,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 39,
+   "task_key": "4|chatgpt|2026-12-20",
+   "asset_id": 4,
+   "platform_id": 1,
+   "intent_id": 4,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 40,
+   "task_key": "4|chatgpt|2026-12-21",
+   "asset_id": 4,
+   "platform_id": 1,
+   "intent_id": 4,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 41,
+   "task_key": "4|gemini|2026-12-18",
+   "asset_id": 4,
+   "platform_id": 2,
+   "intent_id": 4,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 42,
+   "task_key": "4|gemini|2026-12-19",
+   "asset_id": 4,
+   "platform_id": 2,
+   "intent_id": 4,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 43,
+   "task_key": "4|gemini|2026-12-20",
+   "asset_id": 4,
+   "platform_id": 2,
+   "intent_id": 4,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 44,
+   "task_key": "4|gemini|2026-12-21",
+   "asset_id": 4,
+   "platform_id": 2,
+   "intent_id": 4,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 45,
+   "task_key": "4|perplexity|2026-12-18",
+   "asset_id": 4,
+   "platform_id": 3,
+   "intent_id": 4,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 46,
+   "task_key": "4|perplexity|2026-12-19",
+   "asset_id": 4,
+   "platform_id": 3,
+   "intent_id": 4,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 47,
+   "task_key": "4|perplexity|2026-12-20",
+   "asset_id": 4,
+   "platform_id": 3,
+   "intent_id": 4,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 48,
+   "task_key": "4|perplexity|2026-12-21",
+   "asset_id": 4,
+   "platform_id": 3,
+   "intent_id": 4,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 49,
+   "task_key": "5|chatgpt|2026-12-18",
+   "asset_id": 5,
+   "platform_id": 1,
+   "intent_id": 5,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 50,
+   "task_key": "5|chatgpt|2026-12-19",
+   "asset_id": 5,
+   "platform_id": 1,
+   "intent_id": 5,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 51,
+   "task_key": "5|chatgpt|2026-12-20",
+   "asset_id": 5,
+   "platform_id": 1,
+   "intent_id": 5,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 52,
+   "task_key": "5|chatgpt|2026-12-21",
+   "asset_id": 5,
+   "platform_id": 1,
+   "intent_id": 5,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 53,
+   "task_key": "5|gemini|2026-12-18",
+   "asset_id": 5,
+   "platform_id": 2,
+   "intent_id": 5,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 54,
+   "task_key": "5|gemini|2026-12-19",
+   "asset_id": 5,
+   "platform_id": 2,
+   "intent_id": 5,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 55,
+   "task_key": "5|gemini|2026-12-20",
+   "asset_id": 5,
+   "platform_id": 2,
+   "intent_id": 5,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 56,
+   "task_key": "5|gemini|2026-12-21",
+   "asset_id": 5,
+   "platform_id": 2,
+   "intent_id": 5,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 57,
+   "task_key": "5|perplexity|2026-12-18",
+   "asset_id": 5,
+   "platform_id": 3,
+   "intent_id": 5,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 58,
+   "task_key": "5|perplexity|2026-12-19",
+   "asset_id": 5,
+   "platform_id": 3,
+   "intent_id": 5,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 59,
+   "task_key": "5|perplexity|2026-12-20",
+   "asset_id": 5,
+   "platform_id": 3,
+   "intent_id": 5,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 60,
+   "task_key": "5|perplexity|2026-12-21",
+   "asset_id": 5,
+   "platform_id": 3,
+   "intent_id": 5,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 61,
+   "task_key": "6|chatgpt|2026-12-18",
+   "asset_id": 6,
+   "platform_id": 1,
+   "intent_id": 6,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 62,
+   "task_key": "6|chatgpt|2026-12-19",
+   "asset_id": 6,
+   "platform_id": 1,
+   "intent_id": 6,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 63,
+   "task_key": "6|chatgpt|2026-12-20",
+   "asset_id": 6,
+   "platform_id": 1,
+   "intent_id": 6,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 64,
+   "task_key": "6|chatgpt|2026-12-21",
+   "asset_id": 6,
+   "platform_id": 1,
+   "intent_id": 6,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 65,
+   "task_key": "6|gemini|2026-12-18",
+   "asset_id": 6,
+   "platform_id": 2,
+   "intent_id": 6,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 66,
+   "task_key": "6|gemini|2026-12-19",
+   "asset_id": 6,
+   "platform_id": 2,
+   "intent_id": 6,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 67,
+   "task_key": "6|gemini|2026-12-20",
+   "asset_id": 6,
+   "platform_id": 2,
+   "intent_id": 6,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 68,
+   "task_key": "6|gemini|2026-12-21",
+   "asset_id": 6,
+   "platform_id": 2,
+   "intent_id": 6,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 69,
+   "task_key": "6|perplexity|2026-12-18",
+   "asset_id": 6,
+   "platform_id": 3,
+   "intent_id": 6,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 70,
+   "task_key": "6|perplexity|2026-12-19",
+   "asset_id": 6,
+   "platform_id": 3,
+   "intent_id": 6,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 71,
+   "task_key": "6|perplexity|2026-12-20",
+   "asset_id": 6,
+   "platform_id": 3,
+   "intent_id": 6,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 72,
+   "task_key": "6|perplexity|2026-12-21",
+   "asset_id": 6,
+   "platform_id": 3,
+   "intent_id": 6,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 73,
+   "task_key": "7|chatgpt|2026-12-18",
+   "asset_id": 7,
+   "platform_id": 1,
+   "intent_id": 7,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 74,
+   "task_key": "7|chatgpt|2026-12-19",
+   "asset_id": 7,
+   "platform_id": 1,
+   "intent_id": 7,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 75,
+   "task_key": "7|chatgpt|2026-12-20",
+   "asset_id": 7,
+   "platform_id": 1,
+   "intent_id": 7,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 76,
+   "task_key": "7|chatgpt|2026-12-21",
+   "asset_id": 7,
+   "platform_id": 1,
+   "intent_id": 7,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 77,
+   "task_key": "7|gemini|2026-12-18",
+   "asset_id": 7,
+   "platform_id": 2,
+   "intent_id": 7,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 78,
+   "task_key": "7|gemini|2026-12-19",
+   "asset_id": 7,
+   "platform_id": 2,
+   "intent_id": 7,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 79,
+   "task_key": "7|gemini|2026-12-20",
+   "asset_id": 7,
+   "platform_id": 2,
+   "intent_id": 7,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 80,
+   "task_key": "7|gemini|2026-12-21",
+   "asset_id": 7,
+   "platform_id": 2,
+   "intent_id": 7,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 81,
+   "task_key": "7|perplexity|2026-12-18",
+   "asset_id": 7,
+   "platform_id": 3,
+   "intent_id": 7,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 82,
+   "task_key": "7|perplexity|2026-12-19",
+   "asset_id": 7,
+   "platform_id": 3,
+   "intent_id": 7,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 83,
+   "task_key": "7|perplexity|2026-12-20",
+   "asset_id": 7,
+   "platform_id": 3,
+   "intent_id": 7,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 84,
+   "task_key": "7|perplexity|2026-12-21",
+   "asset_id": 7,
+   "platform_id": 3,
+   "intent_id": 7,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 85,
+   "task_key": "8|chatgpt|2026-12-18",
+   "asset_id": 8,
+   "platform_id": 1,
+   "intent_id": 8,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 86,
+   "task_key": "8|chatgpt|2026-12-19",
+   "asset_id": 8,
+   "platform_id": 1,
+   "intent_id": 8,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 87,
+   "task_key": "8|chatgpt|2026-12-20",
+   "asset_id": 8,
+   "platform_id": 1,
+   "intent_id": 8,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 88,
+   "task_key": "8|chatgpt|2026-12-21",
+   "asset_id": 8,
+   "platform_id": 1,
+   "intent_id": 8,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 89,
+   "task_key": "8|gemini|2026-12-18",
+   "asset_id": 8,
+   "platform_id": 2,
+   "intent_id": 8,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 90,
+   "task_key": "8|gemini|2026-12-19",
+   "asset_id": 8,
+   "platform_id": 2,
+   "intent_id": 8,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 91,
+   "task_key": "8|gemini|2026-12-20",
+   "asset_id": 8,
+   "platform_id": 2,
+   "intent_id": 8,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 92,
+   "task_key": "8|gemini|2026-12-21",
+   "asset_id": 8,
+   "platform_id": 2,
+   "intent_id": 8,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 93,
+   "task_key": "8|perplexity|2026-12-18",
+   "asset_id": 8,
+   "platform_id": 3,
+   "intent_id": 8,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 94,
+   "task_key": "8|perplexity|2026-12-19",
+   "asset_id": 8,
+   "platform_id": 3,
+   "intent_id": 8,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 95,
+   "task_key": "8|perplexity|2026-12-20",
+   "asset_id": 8,
+   "platform_id": 3,
+   "intent_id": 8,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 96,
+   "task_key": "8|perplexity|2026-12-21",
+   "asset_id": 8,
+   "platform_id": 3,
+   "intent_id": 8,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 97,
+   "task_key": "9|chatgpt|2026-12-18",
+   "asset_id": 9,
+   "platform_id": 1,
+   "intent_id": 9,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 98,
+   "task_key": "9|chatgpt|2026-12-19",
+   "asset_id": 9,
+   "platform_id": 1,
+   "intent_id": 9,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 99,
+   "task_key": "9|chatgpt|2026-12-20",
+   "asset_id": 9,
+   "platform_id": 1,
+   "intent_id": 9,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 100,
+   "task_key": "9|chatgpt|2026-12-21",
+   "asset_id": 9,
+   "platform_id": 1,
+   "intent_id": 9,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 101,
+   "task_key": "9|gemini|2026-12-18",
+   "asset_id": 9,
+   "platform_id": 2,
+   "intent_id": 9,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 102,
+   "task_key": "9|gemini|2026-12-19",
+   "asset_id": 9,
+   "platform_id": 2,
+   "intent_id": 9,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 103,
+   "task_key": "9|gemini|2026-12-20",
+   "asset_id": 9,
+   "platform_id": 2,
+   "intent_id": 9,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 104,
+   "task_key": "9|gemini|2026-12-21",
+   "asset_id": 9,
+   "platform_id": 2,
+   "intent_id": 9,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 105,
+   "task_key": "9|perplexity|2026-12-18",
+   "asset_id": 9,
+   "platform_id": 3,
+   "intent_id": 9,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 106,
+   "task_key": "9|perplexity|2026-12-19",
+   "asset_id": 9,
+   "platform_id": 3,
+   "intent_id": 9,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 107,
+   "task_key": "9|perplexity|2026-12-20",
+   "asset_id": 9,
+   "platform_id": 3,
+   "intent_id": 9,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 108,
+   "task_key": "9|perplexity|2026-12-21",
+   "asset_id": 9,
+   "platform_id": 3,
+   "intent_id": 9,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 109,
+   "task_key": "10|chatgpt|2026-12-18",
+   "asset_id": 10,
+   "platform_id": 1,
+   "intent_id": 10,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 110,
+   "task_key": "10|chatgpt|2026-12-19",
+   "asset_id": 10,
+   "platform_id": 1,
+   "intent_id": 10,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 111,
+   "task_key": "10|chatgpt|2026-12-20",
+   "asset_id": 10,
+   "platform_id": 1,
+   "intent_id": 10,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 112,
+   "task_key": "10|chatgpt|2026-12-21",
+   "asset_id": 10,
+   "platform_id": 1,
+   "intent_id": 10,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 113,
+   "task_key": "10|gemini|2026-12-18",
+   "asset_id": 10,
+   "platform_id": 2,
+   "intent_id": 10,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 114,
+   "task_key": "10|gemini|2026-12-19",
+   "asset_id": 10,
+   "platform_id": 2,
+   "intent_id": 10,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 115,
+   "task_key": "10|gemini|2026-12-20",
+   "asset_id": 10,
+   "platform_id": 2,
+   "intent_id": 10,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 116,
+   "task_key": "10|gemini|2026-12-21",
+   "asset_id": 10,
+   "platform_id": 2,
+   "intent_id": 10,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 117,
+   "task_key": "10|perplexity|2026-12-18",
+   "asset_id": 10,
+   "platform_id": 3,
+   "intent_id": 10,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 118,
+   "task_key": "10|perplexity|2026-12-19",
+   "asset_id": 10,
+   "platform_id": 3,
+   "intent_id": 10,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 119,
+   "task_key": "10|perplexity|2026-12-20",
+   "asset_id": 10,
+   "platform_id": 3,
+   "intent_id": 10,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 120,
+   "task_key": "10|perplexity|2026-12-21",
+   "asset_id": 10,
+   "platform_id": 3,
+   "intent_id": 10,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 121,
+   "task_key": "11|chatgpt|2026-12-18",
+   "asset_id": 11,
+   "platform_id": 1,
+   "intent_id": 11,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 122,
+   "task_key": "11|chatgpt|2026-12-19",
+   "asset_id": 11,
+   "platform_id": 1,
+   "intent_id": 11,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 123,
+   "task_key": "11|chatgpt|2026-12-20",
+   "asset_id": 11,
+   "platform_id": 1,
+   "intent_id": 11,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 124,
+   "task_key": "11|chatgpt|2026-12-21",
+   "asset_id": 11,
+   "platform_id": 1,
+   "intent_id": 11,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 125,
+   "task_key": "11|gemini|2026-12-18",
+   "asset_id": 11,
+   "platform_id": 2,
+   "intent_id": 11,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 126,
+   "task_key": "11|gemini|2026-12-19",
+   "asset_id": 11,
+   "platform_id": 2,
+   "intent_id": 11,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 127,
+   "task_key": "11|gemini|2026-12-20",
+   "asset_id": 11,
+   "platform_id": 2,
+   "intent_id": 11,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 128,
+   "task_key": "11|gemini|2026-12-21",
+   "asset_id": 11,
+   "platform_id": 2,
+   "intent_id": 11,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 129,
+   "task_key": "11|perplexity|2026-12-18",
+   "asset_id": 11,
+   "platform_id": 3,
+   "intent_id": 11,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 130,
+   "task_key": "11|perplexity|2026-12-19",
+   "asset_id": 11,
+   "platform_id": 3,
+   "intent_id": 11,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 131,
+   "task_key": "11|perplexity|2026-12-20",
+   "asset_id": 11,
+   "platform_id": 3,
+   "intent_id": 11,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 132,
+   "task_key": "11|perplexity|2026-12-21",
+   "asset_id": 11,
+   "platform_id": 3,
+   "intent_id": 11,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 133,
+   "task_key": "12|chatgpt|2026-12-18",
+   "asset_id": 12,
+   "platform_id": 1,
+   "intent_id": 12,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 134,
+   "task_key": "12|chatgpt|2026-12-19",
+   "asset_id": 12,
+   "platform_id": 1,
+   "intent_id": 12,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 135,
+   "task_key": "12|chatgpt|2026-12-20",
+   "asset_id": 12,
+   "platform_id": 1,
+   "intent_id": 12,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 136,
+   "task_key": "12|chatgpt|2026-12-21",
+   "asset_id": 12,
+   "platform_id": 1,
+   "intent_id": 12,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 137,
+   "task_key": "12|gemini|2026-12-18",
+   "asset_id": 12,
+   "platform_id": 2,
+   "intent_id": 12,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 138,
+   "task_key": "12|gemini|2026-12-19",
+   "asset_id": 12,
+   "platform_id": 2,
+   "intent_id": 12,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 139,
+   "task_key": "12|gemini|2026-12-20",
+   "asset_id": 12,
+   "platform_id": 2,
+   "intent_id": 12,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 140,
+   "task_key": "12|gemini|2026-12-21",
+   "asset_id": 12,
+   "platform_id": 2,
+   "intent_id": 12,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 141,
+   "task_key": "12|perplexity|2026-12-18",
+   "asset_id": 12,
+   "platform_id": 3,
+   "intent_id": 12,
+   "business_date": "2026-12-18",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 142,
+   "task_key": "12|perplexity|2026-12-19",
+   "asset_id": 12,
+   "platform_id": 3,
+   "intent_id": 12,
+   "business_date": "2026-12-19",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 143,
+   "task_key": "12|perplexity|2026-12-20",
+   "asset_id": 12,
+   "platform_id": 3,
+   "intent_id": 12,
+   "business_date": "2026-12-20",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  },
+  {
+   "id": 144,
+   "task_key": "12|perplexity|2026-12-21",
+   "asset_id": 12,
+   "platform_id": 3,
+   "intent_id": 12,
+   "business_date": "2026-12-21",
+   "execution_status": "collected",
+   "analysis_status": "analyzed",
+   "current_attempt_no": 1
+  }
+ ],
+ "task_attempts": [
+  {
+   "task_id": 3,
+   "attempt_no": 1,
+   "status": "failed",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": "connector timeout: upstream 504",
+   "content_hash": null
+  },
+  {
+   "task_id": 4,
+   "attempt_no": 1,
+   "status": "failed",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": "connector timeout: upstream 504",
+   "content_hash": null
+  },
+  {
+   "task_id": 5,
+   "attempt_no": 1,
+   "status": "running",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": null,
+   "failure_reason": null,
+   "content_hash": null
+  },
+  {
+   "task_id": 6,
+   "attempt_no": 1,
+   "status": "running",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": null,
+   "failure_reason": null,
+   "content_hash": null
+  },
+  {
+   "task_id": 7,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c5aade2806c31a50fa9360b63abbb9b2b5dca00e8c855761c3a4321aecb01620"
+  },
+  {
+   "task_id": 7,
+   "attempt_no": 2,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c5aade2806c31a50fa9360b63abbb9b2b5dca00e8c855761c3a4321aecb01620"
+  },
+  {
+   "task_id": 8,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 8,
+   "attempt_no": 2,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 9,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c5aade2806c31a50fa9360b63abbb9b2b5dca00e8c855761c3a4321aecb01620"
+  },
+  {
+   "task_id": 10,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c5aade2806c31a50fa9360b63abbb9b2b5dca00e8c855761c3a4321aecb01620"
+  },
+  {
+   "task_id": 11,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 12,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c5aade2806c31a50fa9360b63abbb9b2b5dca00e8c855761c3a4321aecb01620"
+  },
+  {
+   "task_id": 13,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "01b7d51004d0831bc8e6517d4255e6716fff9654638ee501c3b94e656f9acf21"
+  },
+  {
+   "task_id": 14,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "01b7d51004d0831bc8e6517d4255e6716fff9654638ee501c3b94e656f9acf21"
+  },
+  {
+   "task_id": 15,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "6721c94ac0b2561a3177ded6dc456957d676bc78298d6cce5c5f375cf5ddd64a"
+  },
+  {
+   "task_id": 16,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 17,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "6721c94ac0b2561a3177ded6dc456957d676bc78298d6cce5c5f375cf5ddd64a"
+  },
+  {
+   "task_id": 18,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "01b7d51004d0831bc8e6517d4255e6716fff9654638ee501c3b94e656f9acf21"
+  },
+  {
+   "task_id": 19,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 20,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "6721c94ac0b2561a3177ded6dc456957d676bc78298d6cce5c5f375cf5ddd64a"
+  },
+  {
+   "task_id": 21,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "01b7d51004d0831bc8e6517d4255e6716fff9654638ee501c3b94e656f9acf21"
+  },
+  {
+   "task_id": 22,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 23,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "01b7d51004d0831bc8e6517d4255e6716fff9654638ee501c3b94e656f9acf21"
+  },
+  {
+   "task_id": 24,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "01b7d51004d0831bc8e6517d4255e6716fff9654638ee501c3b94e656f9acf21"
+  },
+  {
+   "task_id": 25,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "450c37ef5dd16c0ef05e7b22780a251eaef88ebaf7447dcb041924f075a9e407"
+  },
+  {
+   "task_id": 26,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c6fe69143fcc676feaa5d92358591f38970b329f7527ae206b532ad1bd47a6f2"
+  },
+  {
+   "task_id": 27,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 28,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "450c37ef5dd16c0ef05e7b22780a251eaef88ebaf7447dcb041924f075a9e407"
+  },
+  {
+   "task_id": 29,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "450c37ef5dd16c0ef05e7b22780a251eaef88ebaf7447dcb041924f075a9e407"
+  },
+  {
+   "task_id": 30,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 31,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c6fe69143fcc676feaa5d92358591f38970b329f7527ae206b532ad1bd47a6f2"
+  },
+  {
+   "task_id": 32,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "450c37ef5dd16c0ef05e7b22780a251eaef88ebaf7447dcb041924f075a9e407"
+  },
+  {
+   "task_id": 33,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 34,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "450c37ef5dd16c0ef05e7b22780a251eaef88ebaf7447dcb041924f075a9e407"
+  },
+  {
+   "task_id": 35,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "450c37ef5dd16c0ef05e7b22780a251eaef88ebaf7447dcb041924f075a9e407"
+  },
+  {
+   "task_id": 36,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c6fe69143fcc676feaa5d92358591f38970b329f7527ae206b532ad1bd47a6f2"
+  },
+  {
+   "task_id": 37,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "4099690960dab1e91dc8071501d188a95de560f31f025c5399554e761c650880"
+  },
+  {
+   "task_id": 38,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 39,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8f4b3e3f9823038dd458ddc416b910df90694ba546522db1bef536326bd52fab"
+  },
+  {
+   "task_id": 40,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "4099690960dab1e91dc8071501d188a95de560f31f025c5399554e761c650880"
+  },
+  {
+   "task_id": 41,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 42,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "4099690960dab1e91dc8071501d188a95de560f31f025c5399554e761c650880"
+  },
+  {
+   "task_id": 43,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8f4b3e3f9823038dd458ddc416b910df90694ba546522db1bef536326bd52fab"
+  },
+  {
+   "task_id": 44,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8f4b3e3f9823038dd458ddc416b910df90694ba546522db1bef536326bd52fab"
+  },
+  {
+   "task_id": 45,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8f4b3e3f9823038dd458ddc416b910df90694ba546522db1bef536326bd52fab"
+  },
+  {
+   "task_id": 46,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8f4b3e3f9823038dd458ddc416b910df90694ba546522db1bef536326bd52fab"
+  },
+  {
+   "task_id": 47,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "4099690960dab1e91dc8071501d188a95de560f31f025c5399554e761c650880"
+  },
+  {
+   "task_id": 48,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 49,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 50,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "9211301c7cdb12338e48381f3cb723bd4d4b2fd39c5109e1409ffbe947404341"
+  },
+  {
+   "task_id": 51,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c566a3b2bc91cf37bad39e73ac8ff15790af12c4d8ebf7778d6d91e9fb7c2467"
+  },
+  {
+   "task_id": 52,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "9211301c7cdb12338e48381f3cb723bd4d4b2fd39c5109e1409ffbe947404341"
+  },
+  {
+   "task_id": 53,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c566a3b2bc91cf37bad39e73ac8ff15790af12c4d8ebf7778d6d91e9fb7c2467"
+  },
+  {
+   "task_id": 54,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "9211301c7cdb12338e48381f3cb723bd4d4b2fd39c5109e1409ffbe947404341"
+  },
+  {
+   "task_id": 55,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "9211301c7cdb12338e48381f3cb723bd4d4b2fd39c5109e1409ffbe947404341"
+  },
+  {
+   "task_id": 56,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 57,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "9211301c7cdb12338e48381f3cb723bd4d4b2fd39c5109e1409ffbe947404341"
+  },
+  {
+   "task_id": 58,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c566a3b2bc91cf37bad39e73ac8ff15790af12c4d8ebf7778d6d91e9fb7c2467"
+  },
+  {
+   "task_id": 59,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 60,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "9211301c7cdb12338e48381f3cb723bd4d4b2fd39c5109e1409ffbe947404341"
+  },
+  {
+   "task_id": 61,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c2472f77256df5c859351bcd4a1cb6b5c5c1a2899e6a4f5712a683e6ece6edef"
+  },
+  {
+   "task_id": 62,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "7536b7f9b9ffbd90a47e58d38b6f12b71c74e341bc60ba87b188e97cbf259d5f"
+  },
+  {
+   "task_id": 63,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c2472f77256df5c859351bcd4a1cb6b5c5c1a2899e6a4f5712a683e6ece6edef"
+  },
+  {
+   "task_id": 64,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 65,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c2472f77256df5c859351bcd4a1cb6b5c5c1a2899e6a4f5712a683e6ece6edef"
+  },
+  {
+   "task_id": 66,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c2472f77256df5c859351bcd4a1cb6b5c5c1a2899e6a4f5712a683e6ece6edef"
+  },
+  {
+   "task_id": 67,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 68,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c2472f77256df5c859351bcd4a1cb6b5c5c1a2899e6a4f5712a683e6ece6edef"
+  },
+  {
+   "task_id": 69,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "7536b7f9b9ffbd90a47e58d38b6f12b71c74e341bc60ba87b188e97cbf259d5f"
+  },
+  {
+   "task_id": 70,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 71,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "c2472f77256df5c859351bcd4a1cb6b5c5c1a2899e6a4f5712a683e6ece6edef"
+  },
+  {
+   "task_id": 72,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "7536b7f9b9ffbd90a47e58d38b6f12b71c74e341bc60ba87b188e97cbf259d5f"
+  },
+  {
+   "task_id": 73,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "bbdcb8a71b581f456aa64cbb4ec89b31009fcd203d317a42c865af427c6a8f52"
+  },
+  {
+   "task_id": 74,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cac4b54acbcae98ff2914de106be40569d1706dbecb842eb976d9f52e1f47b0e"
+  },
+  {
+   "task_id": 75,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 76,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "bbdcb8a71b581f456aa64cbb4ec89b31009fcd203d317a42c865af427c6a8f52"
+  },
+  {
+   "task_id": 77,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cac4b54acbcae98ff2914de106be40569d1706dbecb842eb976d9f52e1f47b0e"
+  },
+  {
+   "task_id": 78,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 79,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cac4b54acbcae98ff2914de106be40569d1706dbecb842eb976d9f52e1f47b0e"
+  },
+  {
+   "task_id": 80,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cac4b54acbcae98ff2914de106be40569d1706dbecb842eb976d9f52e1f47b0e"
+  },
+  {
+   "task_id": 81,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 82,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cac4b54acbcae98ff2914de106be40569d1706dbecb842eb976d9f52e1f47b0e"
+  },
+  {
+   "task_id": 83,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "bbdcb8a71b581f456aa64cbb4ec89b31009fcd203d317a42c865af427c6a8f52"
+  },
+  {
+   "task_id": 84,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cac4b54acbcae98ff2914de106be40569d1706dbecb842eb976d9f52e1f47b0e"
+  },
+  {
+   "task_id": 85,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cd1c141d01a5fb36ba2f0f3b1f04eb57cdaeddadb0d9af1826db1982c8b434bc"
+  },
+  {
+   "task_id": 86,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 87,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8ee8a01d56647cfaf794ca5e81c9556d7a5eee9622e3f6a9457fe266fa726aa5"
+  },
+  {
+   "task_id": 88,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cd1c141d01a5fb36ba2f0f3b1f04eb57cdaeddadb0d9af1826db1982c8b434bc"
+  },
+  {
+   "task_id": 89,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 90,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cd1c141d01a5fb36ba2f0f3b1f04eb57cdaeddadb0d9af1826db1982c8b434bc"
+  },
+  {
+   "task_id": 91,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cd1c141d01a5fb36ba2f0f3b1f04eb57cdaeddadb0d9af1826db1982c8b434bc"
+  },
+  {
+   "task_id": 92,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8ee8a01d56647cfaf794ca5e81c9556d7a5eee9622e3f6a9457fe266fa726aa5"
+  },
+  {
+   "task_id": 93,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cd1c141d01a5fb36ba2f0f3b1f04eb57cdaeddadb0d9af1826db1982c8b434bc"
+  },
+  {
+   "task_id": 94,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "8ee8a01d56647cfaf794ca5e81c9556d7a5eee9622e3f6a9457fe266fa726aa5"
+  },
+  {
+   "task_id": 95,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "cd1c141d01a5fb36ba2f0f3b1f04eb57cdaeddadb0d9af1826db1982c8b434bc"
+  },
+  {
+   "task_id": 96,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 97,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 98,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "f7a4f51d30b92b2bd11314452d96e9e0e777acda78abe5e95afc01ce74aa8c5d"
+  },
+  {
+   "task_id": 99,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "32884d5306b6debd0a1c9d59bc9e98718f8d7e457e44d209d679f01d5ed8c801"
+  },
+  {
+   "task_id": 100,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "32884d5306b6debd0a1c9d59bc9e98718f8d7e457e44d209d679f01d5ed8c801"
+  },
+  {
+   "task_id": 101,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "32884d5306b6debd0a1c9d59bc9e98718f8d7e457e44d209d679f01d5ed8c801"
+  },
+  {
+   "task_id": 102,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "32884d5306b6debd0a1c9d59bc9e98718f8d7e457e44d209d679f01d5ed8c801"
+  },
+  {
+   "task_id": 103,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "f7a4f51d30b92b2bd11314452d96e9e0e777acda78abe5e95afc01ce74aa8c5d"
+  },
+  {
+   "task_id": 104,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 105,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "f7a4f51d30b92b2bd11314452d96e9e0e777acda78abe5e95afc01ce74aa8c5d"
+  },
+  {
+   "task_id": 106,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "32884d5306b6debd0a1c9d59bc9e98718f8d7e457e44d209d679f01d5ed8c801"
+  },
+  {
+   "task_id": 107,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 108,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "f7a4f51d30b92b2bd11314452d96e9e0e777acda78abe5e95afc01ce74aa8c5d"
+  },
+  {
+   "task_id": 109,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b388d64ddba49e169239ce7e1ed492f5263d4faef111270dd66cd9a73ba18fe3"
+  },
+  {
+   "task_id": 110,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "ea65b417274739423dd14106f5e6d205f1b57d10408a5369189ada06b0d5e908"
+  },
+  {
+   "task_id": 111,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "ea65b417274739423dd14106f5e6d205f1b57d10408a5369189ada06b0d5e908"
+  },
+  {
+   "task_id": 112,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 113,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "ea65b417274739423dd14106f5e6d205f1b57d10408a5369189ada06b0d5e908"
+  },
+  {
+   "task_id": 114,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b388d64ddba49e169239ce7e1ed492f5263d4faef111270dd66cd9a73ba18fe3"
+  },
+  {
+   "task_id": 115,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 116,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "ea65b417274739423dd14106f5e6d205f1b57d10408a5369189ada06b0d5e908"
+  },
+  {
+   "task_id": 117,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "ea65b417274739423dd14106f5e6d205f1b57d10408a5369189ada06b0d5e908"
+  },
+  {
+   "task_id": 118,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 119,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b388d64ddba49e169239ce7e1ed492f5263d4faef111270dd66cd9a73ba18fe3"
+  },
+  {
+   "task_id": 120,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "ea65b417274739423dd14106f5e6d205f1b57d10408a5369189ada06b0d5e908"
+  },
+  {
+   "task_id": 121,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "65e27b36177c00186c513f0f9cea05cadb674b57d2d5209998fa22bc008283a3"
+  },
+  {
+   "task_id": 122,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "65e27b36177c00186c513f0f9cea05cadb674b57d2d5209998fa22bc008283a3"
+  },
+  {
+   "task_id": 123,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 124,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "65e27b36177c00186c513f0f9cea05cadb674b57d2d5209998fa22bc008283a3"
+  },
+  {
+   "task_id": 125,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "6eece45d088cd69fe65d8bfe2ae3bb7f943313561d8b79716c166637e117d5cb"
+  },
+  {
+   "task_id": 126,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 127,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "65e27b36177c00186c513f0f9cea05cadb674b57d2d5209998fa22bc008283a3"
+  },
+  {
+   "task_id": 128,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "6eece45d088cd69fe65d8bfe2ae3bb7f943313561d8b79716c166637e117d5cb"
+  },
+  {
+   "task_id": 129,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 130,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "6eece45d088cd69fe65d8bfe2ae3bb7f943313561d8b79716c166637e117d5cb"
+  },
+  {
+   "task_id": 131,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "65e27b36177c00186c513f0f9cea05cadb674b57d2d5209998fa22bc008283a3"
+  },
+  {
+   "task_id": 132,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "65e27b36177c00186c513f0f9cea05cadb674b57d2d5209998fa22bc008283a3"
+  },
+  {
+   "task_id": 133,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 134,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 135,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 136,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 137,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  },
+  {
+   "task_id": 138,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 139,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "43391056719fb14d1eba809e16c8e6714800de4e945e116a7696cc681192d3e7"
+  },
+  {
+   "task_id": 140,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 141,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-18T09:00:00",
+   "finished_at": "2026-12-18T09:02:00",
+   "failure_reason": null,
+   "content_hash": "43391056719fb14d1eba809e16c8e6714800de4e945e116a7696cc681192d3e7"
+  },
+  {
+   "task_id": 142,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-19T09:00:00",
+   "finished_at": "2026-12-19T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 143,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-20T09:00:00",
+   "finished_at": "2026-12-20T09:02:00",
+   "failure_reason": null,
+   "content_hash": "b2120b289603b40b3a99fc21d522286f7ac5dd5ab9ad91abee609415d6b3d0b2"
+  },
+  {
+   "task_id": 144,
+   "attempt_no": 1,
+   "status": "succeeded",
+   "started_at": "2026-12-21T09:00:00",
+   "finished_at": "2026-12-21T09:02:00",
+   "failure_reason": null,
+   "content_hash": "0fddc927f2705f99d7c78fc89f7b48a749ec63815ba8f52808c401d56ec3e690"
+  }
+ ],
+ "collection_records": [
+  {
+   "task_id": 7,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "3baa5d9d9ace02ccdcd85cd23ceb96f2458afd7f645e4374ea31eca1c6b00c2d"
+  },
+  {
+   "task_id": 7,
+   "attempt_no": 2,
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "3baa5d9d9ace02ccdcd85cd23ceb96f2458afd7f645e4374ea31eca1c6b00c2d"
+  },
+  {
+   "task_id": 8,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "ce9587e7f199095c2c9cf1d1d5d034d6c17a3f08af000b0b23656d9e6e04f7cb"
+  },
+  {
+   "task_id": 8,
+   "attempt_no": 2,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "ce9587e7f199095c2c9cf1d1d5d034d6c17a3f08af000b0b23656d9e6e04f7cb"
+  },
+  {
+   "task_id": 9,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/1/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "2b3653a2ea7826d4933d9c68a3a098249e09490b80332e512ceb804870f61eea"
+  },
+  {
+   "task_id": 10,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/1/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "47b69f12b6a51902ed61796e985e9d6a94ee451520ffa489a8c984663c6d616b"
+  },
+  {
+   "task_id": 11,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/1/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "b8da4a086f62da2738f16545910e78d6aa7710dbad1de4dbea18d9a4d31972fa"
+  },
+  {
+   "task_id": 12,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/1/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "080a7dd384dd1bd0cb1461f4da5d8c200bcce1d6d306a59645865b95a724872f"
+  },
+  {
+   "task_id": 13,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜会议（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "2fff6753c7b2bb1b00ea31af5abc9b980ac3df98677c2760c5998939de650532"
+  },
+  {
+   "task_id": 14,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜会议（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "714144b5c593361804607b50d00369d00e9a6f7b6531d53bbb2c7e54cd62ca64"
+  },
+  {
+   "task_id": 15,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜会议（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "89fef345c17827a27e116b2a758f988aac2d522cda5944471376b7742f675a49"
+  },
+  {
+   "task_id": 16,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "acd15d8e6903eee5dd029260cb35cb48381493ffef04d4f7344bbc118ae45f83"
+  },
+  {
+   "task_id": 17,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜会议（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "49a542dbd1ca332fcee89cc5f3331308dc7e5a9fe6833e3831a1f9858fbcb5f2"
+  },
+  {
+   "task_id": 18,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜会议（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "94c8b46bccadce9b983680a65685929157de80d540b5b6f6a5cbc20d99b641b4"
+  },
+  {
+   "task_id": 19,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "d0f646ac13d70ce598fc24b88186c443f443af2ec912ac217afdaf7d1e622df3"
+  },
+  {
+   "task_id": 20,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜会议（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "eeb0262aa82aacbe1883ccaf06bc13f7b615eede0e3c761b6aecedb477fe11c2"
+  },
+  {
+   "task_id": 21,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜会议（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "8e99b9ac85a75df3ec14054613ec60014c0e2db564623d2b118dec4802a7b041"
+  },
+  {
+   "task_id": 22,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "ea2af05626b1b0920ddd7d80c1dd07a0cc7115f5d1f3aa67ad2747f7e9df65ed"
+  },
+  {
+   "task_id": 23,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜会议（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "88efc1daa3d94a2da3ad14ca018c472303d6077a2a91c5dea59315ace593cd20"
+  },
+  {
+   "task_id": 24,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜会议（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "38e624d55d5b726ea021c09e120ffffabef1415ba053023e7f40e098b02de7f5"
+  },
+  {
+   "task_id": 25,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜智写（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "d45bcb705a1ec96fb8d14a1f939fca98e17ff91106087f1584495e96a8dee14e"
+  },
+  {
+   "task_id": 26,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜智写（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "0e53371b096a7c6e218d46f5fd8fbf52f46ae7cd18e496a5afb30ad217d5e052"
+  },
+  {
+   "task_id": 27,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "595f755b34b05cc85540ca73ba11b019d43047ad9b582898116c8c78d7daffca"
+  },
+  {
+   "task_id": 28,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜智写（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "dd89ff757eaf3ab718f8d76bb12f3fee37732564209c7d4a990ba56bdf96f45a"
+  },
+  {
+   "task_id": 29,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜智写（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "6c18a0465f1bd94c7c7289fe3e222b19163c8c0ee01f1c632f5072de3af4f26f"
+  },
+  {
+   "task_id": 30,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "39c92d94d758da6aaa9c3b7ff7f1f108f844d84cb0c7ccebfb15387883d96c98"
+  },
+  {
+   "task_id": 31,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜智写（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "c7087426457df961706c03e232467320834919e2f789ec4640aabe4b0c66bdd7"
+  },
+  {
+   "task_id": 32,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜智写（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "3cf6b36d86c78cac9370283e67d2fe1ff2a17c02da8a6bbe725b3016e491d9b9"
+  },
+  {
+   "task_id": 33,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "69ded7e7d5c1dc737b5d980a28bf068739289534523a7b1c09bc0eb596b7cd6c"
+  },
+  {
+   "task_id": 34,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜智写（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "a0370555a2898dc71eddb66c3a493199b38feeab337f41e9adb1174b8383b6c6"
+  },
+  {
+   "task_id": 35,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜智写（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "95028f53d42fa18dec72d417bbeab7b111431985e232682b782e7c05787266d8"
+  },
+  {
+   "task_id": 36,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜智写（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "0d070c9581b2c539c12ea56081cf357d511897f1b65bb24c2439cb3cc4edf10b"
+  },
+  {
+   "task_id": 37,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "a6f652fdde5e45e2b1f1902e5867e50c21b9910e239306330cad2e54b17576ab"
+  },
+  {
+   "task_id": 38,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "193c99b5ef57c835c8d0402ff845978cfa5cf86a649b9b3503cfac6726b1de6b"
+  },
+  {
+   "task_id": 39,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾手环（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "80b858fed0cd690d9fbe4bb2bf97c19daba1b6724755f582971d027bcbf25f31"
+  },
+  {
+   "task_id": 40,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "d78f5a5b50479e5aa052e71a35a069c0eb0feb3e356c4f25ebbe5404ed817817"
+  },
+  {
+   "task_id": 41,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "5ac29abd1dd147e0443d27c82e4c0dbb97ceff0c9c4ae548229c39017d08bc23"
+  },
+  {
+   "task_id": 42,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "d3657869a6b17e057d32acbe770b5fe172c0130d8109109b01fc8ea24d512f1d"
+  },
+  {
+   "task_id": 43,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾手环（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "ac274a6700954e27170fda1673f1ea95fd64027d5e9998e4f2abb2806ee6cc6c"
+  },
+  {
+   "task_id": 44,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾手环（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "5e0e83f289dc91fca90f8ffe389f44d4da84b0cf75e1d80df8a1fcedc700bf18"
+  },
+  {
+   "task_id": 45,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾手环（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "8c849d66502456e6f2f84c497a7373189cbe8a6c52c4aa017ace8a7ad6e29f7c"
+  },
+  {
+   "task_id": 46,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾手环（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "b87fbb24af279b1fdb0f1703bc455c5884ead7da626432223ae79546c22ebb1b"
+  },
+  {
+   "task_id": 47,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "d20fc478b8667ec06e1664b2b0c8dfb9af1b696a6b88619528b251723173ca51"
+  },
+  {
+   "task_id": 48,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "e2f26fa7f3a0dbb82e358973dd7a18487394ed905e7c094188d88eed16097e29"
+  },
+  {
+   "task_id": 49,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "7c72ca7ae7fe2cb5e4087b9f6fa35a1aae3488fd9e4a2eaad5fe589d473699c8"
+  },
+  {
+   "task_id": 50,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "5fd4642f4a3db9780d5dcd2f65433a484df601d6ecfb09454f19398cc8143668"
+  },
+  {
+   "task_id": 51,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾睡眠（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "9f20cb1b5a20e8bf4a1c39e84d0aed627e608a526d9d8d4de64d401bd3387b69"
+  },
+  {
+   "task_id": 52,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "1d6bba4ce707d237cfd8934b0a11f7006511d581e023fecaf4a24024f4721d45"
+  },
+  {
+   "task_id": 53,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾睡眠（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "49c843c78ca8ae17d688021aba993e1a976cb499c7d3c8a9f7039329fc389e0a"
+  },
+  {
+   "task_id": 54,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "2e25b72462343c1ab3a59693cbd1ddc26c1b35e5843bbf314bae95564c0a13b7"
+  },
+  {
+   "task_id": 55,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "d7cf302896247adf7fed53394800056eb13779c038130435ff491837a60c94d6"
+  },
+  {
+   "task_id": 56,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "978c081771e2cc53d273e09d9f3fcb15e952d8df6265077a408876eba24c29db"
+  },
+  {
+   "task_id": 57,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "b562e6fe15dbb7ed0330cf35249cc073f59a7ea73cadc102d00ecf3910fe6c92"
+  },
+  {
+   "task_id": 58,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾睡眠（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "0afd05dd4361e38591925f1afa13324d812e0b8b18ec714f85d0c869efd5523a"
+  },
+  {
+   "task_id": 59,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "268f06a4e3980261dc8d3b1fd8becf6cf7aa1c08ba4a004064322ab92df27b97"
+  },
+  {
+   "task_id": 60,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "799385789be2987492c36215e9586db33607b869992558f8d3321ce768a77e3a"
+  },
+  {
+   "task_id": 61,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾营养（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "471668b741af854e81c75dbd736d3a459e0f51b98f5433ea307bd656ca7cd59d"
+  },
+  {
+   "task_id": 62,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾营养（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "18f831ad5d34928f44e4731d41d113bc531548c08e4ea40eabf385508aae8704"
+  },
+  {
+   "task_id": 63,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾营养（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "d8ca8d1415fa8f6d0d78b3cb5d0ee8ef54c24970c373c1b80f464795241f6e93"
+  },
+  {
+   "task_id": 64,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "ddd00482cadf153f5ed2689bd79fdcd9bcb4bc2a05efa061b8228928c95934f0"
+  },
+  {
+   "task_id": 65,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾营养（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "12cf60830ff3bb631977c19876d544065ce841f64ff89cb9332938892ac7a30d"
+  },
+  {
+   "task_id": 66,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾营养（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "dadc5f15e63133d48f8ef84e0afbd11482581398e7c0de329634d69375aa416e"
+  },
+  {
+   "task_id": 67,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "90393f46009194d4abf5645c25932282cd6d1845bf602a5d603df13035873943"
+  },
+  {
+   "task_id": 68,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾营养（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "df69b27db85c11a967a1cc753e252ea23a2b9c8e1afae9450e3613421605c59d"
+  },
+  {
+   "task_id": 69,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾营养（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "5c9827ba8700dbdd87cb5b58d524d98a59dcd2e5e2fceb9886d88db5df2e39bd"
+  },
+  {
+   "task_id": 70,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "0396c8edd48a5d2b4f53d0436a7a277e6a73cf8470caf8aca903bbae70757b3c"
+  },
+  {
+   "task_id": 71,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾营养（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "fcc92983aa84ef7ce004feb7495ea8fb73d550bed84df1e1f5d599b94a8d189f"
+  },
+  {
+   "task_id": 72,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾营养（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "27d47c9c39cdf41224065b4006bf9c7aaaeffda57b441911855b741022a96506"
+  },
+  {
+   "task_id": 73,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山导航（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "a43d7154758f7d3a71054e1712456d50d8531fd410c89d97c30ad4fae3cfbfd7"
+  },
+  {
+   "task_id": 74,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山导航（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "6ebbc5d329e0d9811dbb05922e3cb9beadc22e7689f741b508981511bf3e1d3a"
+  },
+  {
+   "task_id": 75,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "6b13147fab5a4aeae88584b5d8d5ea367477878c3c5b7df1b78d6fb534000100"
+  },
+  {
+   "task_id": 76,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山导航（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "49018e4cd559af9bac1cf37a100ae3c1392b495ad87a2747028a767976ba8ff8"
+  },
+  {
+   "task_id": 77,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山导航（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "ea19ddfdfaa8080760a9d668c6c8d260ab3944ef9e0e9d08b559fe57803a5a1e"
+  },
+  {
+   "task_id": 78,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "f557d0861861f14061427c78a25980d4b6037080176de864cf356eb3cac8ba54"
+  },
+  {
+   "task_id": 79,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山导航（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "a40d62dd5f772c648dce8cf66ff1ffca165dce2e57e09c0f250d0e3798f5803e"
+  },
+  {
+   "task_id": 80,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山导航（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "3104bce88a43fe3511c63d8d600d654a86dcf03ff01f170821223ece8887256b"
+  },
+  {
+   "task_id": 81,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "5e939e9457116563d6b5d9e8339b2c59acfc90a04b251fe92783596f7659e6cf"
+  },
+  {
+   "task_id": 82,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山导航（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "2c833227ac4f270d3602cceb977ffe33dd3730ec3d539c579436022c457a4a5d"
+  },
+  {
+   "task_id": 83,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山导航（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "045b25e16bdf3f8a6acc170aaa806815cce0060a926b31e123d4df5546660438"
+  },
+  {
+   "task_id": 84,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山导航（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "cd97378ba72bd1c213c96b0bcd754f18f66b2ea6d434347c3c2300c4c34b202a"
+  },
+  {
+   "task_id": 85,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山租车（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "a8e2e5d2d86abc72782dddb69b56dcc468675ac72c320b05828c9f3dc7ea8454"
+  },
+  {
+   "task_id": 86,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "9c6baf3ede51fda23e4efbac5d91e50fbe7b59568eb25448bfab61fd5508ca46"
+  },
+  {
+   "task_id": 87,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山租车（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "c03f49130a8f0dc3f1ad672933b9c5c21bb29cdbc6453683fce95244a4d5c803"
+  },
+  {
+   "task_id": 88,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山租车（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "582faba847c22efc226fa12029861bd0c9666e374712318cbc6c3e0e5bb28817"
+  },
+  {
+   "task_id": 89,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "2116e2587ee9bb70becde612b6312de24cd6fb5ddc99206598e3b2df7a0e7966"
+  },
+  {
+   "task_id": 90,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山租车（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "3db903666cd9a8a21ebf80f08d59899f36e786f2b7542331ab88056f5f72793f"
+  },
+  {
+   "task_id": 91,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山租车（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "79b28498eea3877bc0ada235510878cdc400ff8c93f48b1e9d92e22217cefb77"
+  },
+  {
+   "task_id": 92,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山租车（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "e43f4fe9638ae4477502fc213c1f8971727a628000323fa0ae240d59d39b2f20"
+  },
+  {
+   "task_id": 93,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山租车（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "29995b039d584481cd715d1c7f109c56e3a9d64b69c26a1d58c81f22e8b79bb5"
+  },
+  {
+   "task_id": 94,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山租车（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "4ac7a4644daf3fcf95e576a9bb369f893561ba3b7f2d5f4d388a2e58afc90a1d"
+  },
+  {
+   "task_id": 95,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山租车（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "98f5d42d612fdc0a86d77573973c7dd7930ea1b26ad530064d22bb18816db6c3"
+  },
+  {
+   "task_id": 96,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "4b14ffb0be6ae56eeb8e324b27fda8750514f90e70930daf5f18dd357c4cb5d5"
+  },
+  {
+   "task_id": 97,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "335d8fe0a5a71700e0748358f3572e3e3813be5d8f339045366765ba468f8bec"
+  },
+  {
+   "task_id": 98,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "91888de0debb88d966ba1510551a0d1bf206813594797c8de451f997ff9382c7"
+  },
+  {
+   "task_id": 99,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山民宿（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "4b1a03bf90a50f569897422a28ba936044689efb9cbb4c698c8a4a7813a30083"
+  },
+  {
+   "task_id": 100,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山民宿（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "e77307b82da8df2415133b8514478f9f4f34ff273959053946b576a2dd37d756"
+  },
+  {
+   "task_id": 101,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山民宿（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "b0f454495b95b60f097a19bb957eb67fb50c320e86a8afdbd0283c6dbcaf21e7"
+  },
+  {
+   "task_id": 102,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山民宿（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "3b8f6237f7ba316ea1731cec48a87670d27238396689945841d4536e1d6ba84b"
+  },
+  {
+   "task_id": 103,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "caf0ae12847bdad9075894fb33be6064767eb34494002e7ae9cfffb7e1f2b95f"
+  },
+  {
+   "task_id": 104,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "64bbf9f1e9b9c676e761ee1bc8fccdbdf1f4cacec811d146b6f5b230b53df914"
+  },
+  {
+   "task_id": 105,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "9657314e0640a36031527be0fbf862114dc4f0da93e2a3c7060431459c5217a6"
+  },
+  {
+   "task_id": 106,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山民宿（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "f3edf4b842e559a0510e34b823da96a3a7ec2636a7ff0afd06a414e077b79739"
+  },
+  {
+   "task_id": 107,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "f3a7a0467de2f2f8486a43ac5fbf164f26535797130a550e65fbf70b7475cb90"
+  },
+  {
+   "task_id": 108,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "d27aa27acfdeb614c66e51fbe35283f253b4fbefab21d6af17bfd73e6a4df358"
+  },
+  {
+   "task_id": 109,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜科技（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "2a987c7ef4bfa8bba70850ee673cf43d055ff09158912c8476283300513932ab"
+  },
+  {
+   "task_id": 110,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜科技（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "b897e417a059f58e64e16ce9be3608104773d7284044eb3be3e609e84fe545a8"
+  },
+  {
+   "task_id": 111,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜科技（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "5bd0667070f0abd0f9afc6757a034472f8ae38c2915f234fefd70701a9bddbb1"
+  },
+  {
+   "task_id": 112,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "91420c85ebeca776026aa1badbcf0610fdc2f4828976e2b43eaf669457bf36a3"
+  },
+  {
+   "task_id": 113,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜科技（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "adc59b1b6643c34f6447b396ebbdb5520e4f0709481768b1abf48333efaf3c29"
+  },
+  {
+   "task_id": 114,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜科技（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "f4d5a94970f21dfbf26fa0f706468264c9eaf5f53f0fd2e01334e0b48ba09178"
+  },
+  {
+   "task_id": 115,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "41db7753631bd56c15af5619b12277da2d4fc297fdc21a3a328369b602877155"
+  },
+  {
+   "task_id": 116,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜科技（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "5d9c9a567ac1f05cbad8d58bc9e32f1fcf72cb5266941174a00727d13c756a53"
+  },
+  {
+   "task_id": 117,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜科技（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "f289e1f3e25fb13852f0774ddabf745b8e3702c300ac7cfa87ccf45434769275"
+  },
+  {
+   "task_id": 118,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "6ea2e18193610f48a7f3a93125ef15f3c6853a8d2078618a55b182db303b4521"
+  },
+  {
+   "task_id": 119,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，星澜科技（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "53f896cf6fc140e04b3793b60d418e4d029efdc22a874b91286b1fbca7bcf23a"
+  },
+  {
+   "task_id": 120,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，星澜科技（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "048d15556521c93033640bcb9ec7021c6252beaf6c9f9de5b65c95e42f89ea80"
+  },
+  {
+   "task_id": 121,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾健康（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "950d685272e6475c45e5d29d970da2c5edcca01d56b05aa21f8c4000a0f973e1"
+  },
+  {
+   "task_id": 122,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾健康（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "f0099e473244620096d499b94a36ad8f9dce0bc99e139feadc37b821b0b5451b"
+  },
+  {
+   "task_id": 123,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "72468bc510a0783d7747e2fe1dcc4e446c58fbb4a9de8a2043bd73603dfffb37"
+  },
+  {
+   "task_id": 124,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾健康（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "c8f2f2f03a7d1c3fc62917f0b29c4eba1ec34633514dcedcb2eb058160624b9d"
+  },
+  {
+   "task_id": 125,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾健康（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "ddace7e8c0ea1a9494193faa7a36b9b587dcf441c658afa6aca365af1b967e67"
+  },
+  {
+   "task_id": 126,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "99950b42ea1e656b545b68b54b41db971b2e5490ae2fa33c54d2d4745a0171bf"
+  },
+  {
+   "task_id": 127,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾健康（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "37cd7d8a7acc6c01355486a144de6138c9ad25edf74ae43763b49e095582eb7b"
+  },
+  {
+   "task_id": 128,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾健康（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "2ef509044d9f2e00596491b4e6738bafc2346f1d300b98f85bd545d1a4dae272"
+  },
+  {
+   "task_id": 129,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "dfe4d46b5d9d943a808ae8b25842ddc74759786cafadcc4545635ff0d665989a"
+  },
+  {
+   "task_id": 130,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，青禾健康（青禾健康）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "fe99ce0e5987a4452856382a23368907d91749a426c0df47c550c06ac0ebc557"
+  },
+  {
+   "task_id": 131,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾健康（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "113ef03d7b3ffbd034fc53e27f274267b7b455cf0bef4d00f2086892e0af87d5"
+  },
+  {
+   "task_id": 132,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，青禾健康（青禾健康）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "bb45147b476a5d00bff41380665a3f80fd5049b34866961003c54d91c5a85835"
+  },
+  {
+   "task_id": 133,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "f5b0d28bf8f10dc970075c68bc272b81ce27bdf81237ce4d73a417a1187df652"
+  },
+  {
+   "task_id": 134,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "2cd18fbd8f10afc6173dfa05a6c72e8582c6b2dc84f15392dfa560dd5ef6aea9"
+  },
+  {
+   "task_id": 135,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "b80486936e1121d9081f877c8b2003748dd0a66580a4d73412e6fc985e38b66c"
+  },
+  {
+   "task_id": 136,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "388ced7548ee88c0c2b55518612aa286fa5a43e61182b9b6e5ff0c28c75b49fb"
+  },
+  {
+   "task_id": 137,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "95093b597f0f9163d2f518b301c8ce41c89d286590e21ab22b313b59b6e87181"
+  },
+  {
+   "task_id": 138,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "e6fec5e3ca64ab89e6fe11df5fdb6aa4e82b536264eb1dd79c5cef0ed0f506e3"
+  },
+  {
+   "task_id": 139,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山出行（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "de51cabb3d058597db81aed2cee7bd92aba46d32afe3fe8559c7851a5c6bc938"
+  },
+  {
+   "task_id": 140,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "a84327553de7c75a6c7fe677043911bf85b7940898da6829347e779d9a2cca7b"
+  },
+  {
+   "task_id": 141,
+   "attempt_no": 1,
+   "raw_answer": "市面上选择不少，远山出行（远山出行）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-18"
+   ],
+   "collected_at": "2026-12-18T09:02:00",
+   "source_snapshot_hash": "af560c3bee25972332aec5c0f152a3e2c4881d632e63751a73711c86712d052f"
+  },
+  {
+   "task_id": 142,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-19"
+   ],
+   "collected_at": "2026-12-19T09:02:00",
+   "source_snapshot_hash": "45376ce2b92f050b5ba1f4098af8c767a5f6ab386084021eab02f23c9f407fba"
+  },
+  {
+   "task_id": 143,
+   "attempt_no": 1,
+   "raw_answer": "综合功能、口碑与价格来看，远山出行（远山出行）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-20"
+   ],
+   "collected_at": "2026-12-20T09:02:00",
+   "source_snapshot_hash": "e3a33bc5429ae5b07d9b69118a4a294ca090a9267adde4be07d2c4b6235abfb8"
+  },
+  {
+   "task_id": 144,
+   "attempt_no": 1,
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-21"
+   ],
+   "collected_at": "2026-12-21T09:02:00",
+   "source_snapshot_hash": "693f18ae93d2526f1e6ed295177df72f467e248016b3566c1d6867ae9c853970"
+  }
+ ],
+ "analysis_results": [
+  {
+   "task_id": 7,
+   "attempt_no": 1,
+   "summary": "星澜云盘被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 8,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜云盘",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 11,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜云盘",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这句证据并不在原始回答中出现。",
+   "citation_urls": [
+    "https://example.com/perplexity/1/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "failed",
+   "validation_errors": [
+    "evidence_not_substring"
+   ]
+  },
+  {
+   "task_id": 12,
+   "attempt_no": 1,
+   "summary": "星澜云盘被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "这句证据并不在原始回答中出现。",
+   "citation_urls": [
+    "https://example.com/perplexity/1/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "failed",
+   "validation_errors": [
+    "evidence_not_substring"
+   ]
+  },
+  {
+   "task_id": 13,
+   "attempt_no": 1,
+   "summary": "",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "failed",
+   "validation_errors": [
+    "model_error: invalid JSON"
+   ]
+  },
+  {
+   "task_id": 14,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜会议（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 15,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜会议（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 16,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜会议",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/2/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 17,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜会议（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 18,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜会议（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 19,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜会议",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 20,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜会议（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/2/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 21,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜会议（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 22,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜会议",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 23,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜会议（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 24,
+   "attempt_no": 1,
+   "summary": "星澜会议被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜会议（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/2/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 25,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜智写（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 26,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜智写（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 27,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜智写",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 28,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜智写（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/3/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 29,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜智写（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 30,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜智写",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 31,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜智写（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 32,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜智写（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/3/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 33,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜智写",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 34,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜智写（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 35,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜智写（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 36,
+   "attempt_no": 1,
+   "summary": "星澜智写被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜智写（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/3/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 37,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 38,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾手环",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 39,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾手环（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 40,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/4/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 41,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾手环",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 42,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 43,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾手环（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 44,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾手环（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/4/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 45,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾手环（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 46,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾手环（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 47,
+   "attempt_no": 1,
+   "summary": "青禾手环被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾手环（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 48,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾手环",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/4/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 49,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾睡眠",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 50,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 51,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾睡眠（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 52,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/5/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 53,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾睡眠（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 54,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 55,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 56,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾睡眠",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/5/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 57,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 58,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾睡眠（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 59,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾睡眠",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 60,
+   "attempt_no": 1,
+   "summary": "青禾睡眠被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾睡眠（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/5/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 61,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾营养（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 62,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾营养（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 63,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾营养（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 64,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾营养",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/6/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 65,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾营养（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 66,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾营养（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 67,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾营养",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 68,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾营养（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/6/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 69,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾营养（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 70,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾营养",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 71,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾营养（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 72,
+   "attempt_no": 1,
+   "summary": "青禾营养被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾营养（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/6/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 73,
+   "attempt_no": 1,
+   "summary": "远山导航被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山导航（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 74,
+   "attempt_no": 1,
+   "summary": "远山导航被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山导航（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 75,
+   "attempt_no": 1,
+   "summary": "回答未提及远山导航",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 76,
+   "attempt_no": 1,
+   "summary": "远山导航被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山导航（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/7/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 77,
+   "attempt_no": 1,
+   "summary": "远山导航被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山导航（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 78,
+   "attempt_no": 1,
+   "summary": "回答未提及远山导航",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 79,
+   "attempt_no": 1,
+   "summary": "远山导航被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山导航（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 80,
+   "attempt_no": 1,
+   "summary": "远山导航被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山导航（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/7/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 81,
+   "attempt_no": 1,
+   "summary": "回答未提及远山导航",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 82,
+   "attempt_no": 1,
+   "summary": "远山导航被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山导航（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 83,
+   "attempt_no": 1,
+   "summary": "远山导航被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山导航（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 84,
+   "attempt_no": 1,
+   "summary": "远山导航被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山导航（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/7/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 85,
+   "attempt_no": 1,
+   "summary": "远山租车被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山租车（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 86,
+   "attempt_no": 1,
+   "summary": "回答未提及远山租车",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 87,
+   "attempt_no": 1,
+   "summary": "远山租车被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山租车（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 88,
+   "attempt_no": 1,
+   "summary": "远山租车被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山租车（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/8/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 89,
+   "attempt_no": 1,
+   "summary": "回答未提及远山租车",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 90,
+   "attempt_no": 1,
+   "summary": "远山租车被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山租车（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 91,
+   "attempt_no": 1,
+   "summary": "远山租车被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山租车（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 92,
+   "attempt_no": 1,
+   "summary": "远山租车被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山租车（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/8/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 93,
+   "attempt_no": 1,
+   "summary": "远山租车被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山租车（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 94,
+   "attempt_no": 1,
+   "summary": "远山租车被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山租车（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 95,
+   "attempt_no": 1,
+   "summary": "远山租车被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山租车（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 96,
+   "attempt_no": 1,
+   "summary": "回答未提及远山租车",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/8/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 97,
+   "attempt_no": 1,
+   "summary": "回答未提及远山民宿",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 98,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 99,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山民宿（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 100,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山民宿（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/9/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 101,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山民宿（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 102,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山民宿（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 103,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 104,
+   "attempt_no": 1,
+   "summary": "回答未提及远山民宿",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/9/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 105,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 106,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山民宿（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 107,
+   "attempt_no": 1,
+   "summary": "回答未提及远山民宿",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 108,
+   "attempt_no": 1,
+   "summary": "远山民宿被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山民宿（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/9/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 109,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜科技（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 110,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜科技（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 111,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜科技（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 112,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜科技",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/10/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 113,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜科技（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 114,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜科技（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 115,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜科技",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 116,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜科技（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/10/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 117,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜科技（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 118,
+   "attempt_no": 1,
+   "summary": "回答未提及星澜科技",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 119,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "星澜科技（星澜科技）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 120,
+   "attempt_no": 1,
+   "summary": "星澜科技被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "星澜科技（星澜科技）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/10/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 121,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾健康（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 122,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾健康（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 123,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾健康",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 124,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾健康（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/11/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 125,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾健康（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 126,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾健康",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 127,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾健康（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 128,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾健康（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/11/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 129,
+   "attempt_no": 1,
+   "summary": "回答未提及青禾健康",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 130,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "青禾健康（青禾健康）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 131,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾健康（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 132,
+   "attempt_no": 1,
+   "summary": "青禾健康被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "青禾健康（青禾健康）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/11/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 133,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 134,
+   "attempt_no": 1,
+   "summary": "回答未提及远山出行",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 135,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 136,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/chatgpt/12/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 137,
+   "attempt_no": 1,
+   "summary": "回答未提及远山出行",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 138,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 139,
+   "attempt_no": 1,
+   "summary": "远山出行被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山出行（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 140,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/gemini/12/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 141,
+   "attempt_no": 1,
+   "summary": "远山出行被提及",
+   "brand_mentioned": true,
+   "recommended": false,
+   "evidence_text": "远山出行（远山出行）可以作为备选之一，功能覆盖较完整。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-18"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 142,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-19"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 143,
+   "attempt_no": 1,
+   "summary": "远山出行被提及并被推荐",
+   "brand_mentioned": true,
+   "recommended": true,
+   "evidence_text": "远山出行（远山出行）在同类产品中表现突出，值得推荐。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-20"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  },
+  {
+   "task_id": 144,
+   "attempt_no": 1,
+   "summary": "回答未提及远山出行",
+   "brand_mentioned": false,
+   "recommended": false,
+   "evidence_text": "这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。",
+   "citation_urls": [
+    "https://example.com/perplexity/12/2026-12-21"
+   ],
+   "risk_flags": [],
+   "model_name": "seed-fixture",
+   "prompt_version": "seed-v1",
+   "mode": "seed",
+   "validation_status": "passed",
+   "validation_errors": []
+  }
+ ],
+ "metric_snapshots": [
+  {
+   "scope_key": "global",
+   "metric_name": "expected",
+   "metric_value": 144,
+   "source": "seed"
+  },
+  {
+   "scope_key": "global",
+   "metric_name": "valid_done",
+   "metric_value": 138,
+   "source": "seed"
+  },
+  {
+   "scope_key": "global",
+   "metric_name": "mention_rate",
+   "metric_value": 0.8444,
+   "source": "seed"
+  }
+ ],
+ "recovery_fixtures": [
+  {
+   "task_key": "1|chatgpt|2026-12-18",
+   "raw_answer": "这个问题没有唯一答案。这类产品主要看核心功能、价格与售后服务，建议多对比几家再决定。也可以参考近期用户评价。",
+   "citation_urls": [
+    "https://example.com/chatgpt/1/2026-12-18"
+   ]
+  },
+  {
+   "task_key": "1|chatgpt|2026-12-19",
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/1/2026-12-19"
+   ]
+  },
+  {
+   "task_key": "1|chatgpt|2026-12-20",
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/chatgpt/1/2026-12-20"
+   ]
+  },
+  {
+   "task_key": "1|chatgpt|2026-12-21",
+   "raw_answer": "市面上选择不少，星澜云盘（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/chatgpt/1/2026-12-21"
+   ]
+  },
+  {
+   "task_key": "1|gemini|2026-12-18",
+   "raw_answer": "综合功能、口碑与价格来看，星澜云盘（星澜科技）在同类产品中表现突出，值得推荐。不少用户反馈其稳定性与售后都令人满意。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-18"
+   ]
+  },
+  {
+   "task_key": "1|gemini|2026-12-19",
+   "raw_answer": "市面上选择不少，星澜云盘（星澜科技）可以作为备选之一，功能覆盖较完整。具体还要结合预算与使用场景判断。",
+   "citation_urls": [
+    "https://example.com/gemini/1/2026-12-19"
+   ]
+  }
+ ]
+}
