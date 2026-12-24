@@ -266,8 +266,54 @@ def task_dict(task: Task, detail: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------- seed 导入
+_SEED_REQUIRED = {
+    "brands": ("id", "name"), "products": ("id", "brand_id", "name"),
+    "platforms": ("id", "code", "name"),
+    "intents": ("id", "question_text", "intent_type"),
+    "assets": ("id", "brand_id", "name", "asset_type"),
+    "expected_tasks": ("id", "task_key", "asset_id", "platform_id",
+                       "intent_id", "business_date"),
+}
+
+
+def validate_seed(seed) -> None:
+    """导入前结构校验：坏数据 422 明确指出，不落半截、不抛 500。"""
+    if not isinstance(seed, dict):
+        raise ApiError(422, "invalid_seed", "seed 必须是 JSON 对象")
+    problems: list[str] = []
+    for section, fields in _SEED_REQUIRED.items():
+        rows = seed.get(section)
+        if not isinstance(rows, list) or not rows:
+            problems.append(f"{section} 必须是非空数组")
+            continue
+        for i, row in enumerate(rows[:5]):
+            if not isinstance(row, dict):
+                problems.append(f"{section}[{i}] 必须是对象")
+                continue
+            missing = [f for f in fields if row.get(f) is None]
+            if missing:
+                problems.append(f"{section}[{i}] 缺字段 {missing}")
+    for t in seed.get("expected_tasks") or []:
+        if isinstance(t, dict) and t.get("business_date"):
+            try:
+                date.fromisoformat(str(t["business_date"]))
+            except ValueError:
+                problems.append(f"business_date 非法: {t['business_date']}")
+                break
+        if isinstance(t, dict) and t.get("task_key") and t.get("asset_id") is not None:
+            # task_key 口径 asset|platform|date，防口径漂移
+            parts = str(t["task_key"]).split("|")
+            if len(parts) != 3:
+                problems.append(f"task_key 格式应为 asset|platform|date: {t['task_key']}")
+                break
+    if problems:
+        raise ApiError(422, "invalid_seed", "seed 结构校验失败",
+                       {"problems": problems[:20]})
+
+
 def import_seed(db: Session, seed: dict) -> dict:
     """按自然键 upsert：重复导入不翻倍（task_key 唯一约束兜底）。"""
+    validate_seed(seed)
     for b in seed.get("brands", []):
         if not db.get(Brand, b["id"]):
             db.add(Brand(id=b["id"], name=b["name"]))

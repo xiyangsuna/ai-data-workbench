@@ -5,10 +5,10 @@
 | 项 | 值 |
 |---|---|
 | 后端 | Python 3.12 + FastAPI + SQLAlchemy（SQLite 默认，`DATABASE_URL` 切 PostgreSQL） |
-| 前端 | React + Vite + TypeScript，白底 |
+| 前端 | React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui 风格组件（Radix 原语）+ Lucide 图标 + TanStack Query/Table + Recharts（懒加载），白底 |
 | 数据 | 模拟 seed：3 品牌 / 9 产品 / 12 资产 / 12 意图 / 3 平台 / 4 日期 = 144 逻辑任务（埋异常） |
 | AI | Mock 确定性解析 / Live OpenAI 兼容 API，同接口同校验，页面明确标识 |
-| 测试 | 后端 21 passed（状态正确 8 / 证据追溯 6 / 故障恢复 7） |
+| 测试 | 后端 32 passed（状态正确 8 / 证据追溯 6 / 故障恢复 7 / 后端补强 11） |
 
 ## 架构
 
@@ -92,8 +92,18 @@ cd backend && python -m pytest tests -q
 
 ## AI 工具使用说明
 
-开发使用 AI 编程工具生成初版代码与文档；人工检查环节：口径冻结、状态机与校验链设计评审、21 个关键路径测试、本地冒烟（导入→总览→巡检）、前端构建验证。未提交密钥与真实客户数据；平台名为维度标签，数据源为离线回放模拟，不爬取第三方 AI 平台。
+开发使用 AI 编程工具生成初版代码与文档；人工检查环节：口径冻结、状态机与校验链设计评审、32 个关键路径测试、本地冒烟（导入→总览→巡检）、前端构建验证。未提交密钥与真实客户数据；平台名为维度标签，数据源为离线回放模拟，不爬取第三方 AI 平台。
 
 ## 未完成/边界
 
 Live 解析需自备密钥（无密钥 503 不冒充）；PostgreSQL 切换路径已备未实测真实实例；演示视频与提交邮件不在本仓库范围。
+
+## 后端补强（2026-12-24）
+
+- 错误同形 `{code,message,detail}`：参数校验 422、内部错误不泄原文、响应带 `x-request-id`
+- 幂等加强：同 Idempotency-Key 不同参数/类型返回 409 冲突，不静默重放
+- 故障恢复：进程重启时 queued/running job 标记 `failed/interrupted_by_restart` 可追查
+- 导入校验：seed 结构/日期/task_key 口径导入前校验，坏数据 job 失败说明原因不落半截
+- 证据逻辑：未提及却推荐判校验失败；Live 解析网络/429/5xx 有界重试（`LLM_MAX_RETRIES`/`LLM_TIMEOUT_SECONDS`）、容忍代码块 JSON、`trust_env=False`
+- PG 切换：`postgres://`/`postgresql://` 自动规范为 `postgresql+psycopg://`
+- 新增接口：`GET /api/v1/meta`（筛选字典）、`GET /api/v1/jobs`、`GET /api/v1/audit-logs`（前后状态追溯）

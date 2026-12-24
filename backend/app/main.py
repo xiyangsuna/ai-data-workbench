@@ -10,6 +10,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import Body, FastAPI, Header, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -18,7 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from . import services
 from .config import Settings
-from .models import Base, Incident, Job, Task, utcnow
+from .models import AuditLog, Base, Brand, Incident, Job, Platform, Product, Task, utcnow
 from .seed import generate_seed, seed_hash
 from .services import ApiError
 
@@ -72,10 +73,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=exc.status, content={
             "code": exc.code, "message": exc.message, "detail": exc.detail})
 
+    @app.exception_handler(RequestValidationError)
+    async def validation_handler(_: Request, exc: RequestValidationError):
+        # 与 ApiError 同形：前端只处理一种错误结构
+        return JSONResponse(status_code=422, content={
+            "code": "validation_error", "message": "请求参数校验失败",
+            "detail": [{"loc": list(e["loc"]), "msg": e["msg"]}
+                       for e in exc.errors()]})
+
     @app.exception_handler(Exception)
     async def unhandled_handler(_: Request, exc: Exception):
+        # 不把内部异常原文（含连接串等）泄给前端；细节看服务端日志
+        import logging
+        logging.getLogger("workbench").exception("unhandled error")
         return JSONResponse(status_code=500, content={
-            "code": "internal_error", "message": str(exc), "detail": None})
+            "code": "internal_error", "message": "服务内部错误，请稍后重试",
+            "detail": None})
+
+    @app.middleware("http")
+    async def request_id_middleware(request: Request, call_next):
+        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+        response = await call_next(request)
+        response.headers["x-request-id"] = rid
+        return response
+
+    # 故障恢复：进程重启后 queued/running job 无执行体，标记失败可追查，
+    # 不假装还在跑；调用方用新 Idempotency-Key 重提。
+    with SessionLocal() as db:
+        stale = list(db.scalars(select(Job).where(
+            Job.status.in_(["queued", "running"]))))
+        for job in stale:
+            job.status, job.error = "failed", "interrupted_by_restart"
+            job.finished_at = utcnow()
+        if stale:
+            db.commit()
 
     # ---------------------------------------------------------- job 机制
     def job_dict(job: Job, replay: bool = False) -> dict:
@@ -122,9 +153,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     existing = db.scalar(select(Job).where(
                         Job.idempotency_key == idempotency_key))
                     if existing:
-                        if existing.job_type != job_type:
+                        if existing.job_type != job_type or (
+                                existing.payload_json or {}) != payload:
                             raise ApiError(409, "idempotency_key_conflict",
-                                           "Idempotency-Key 已用于其他类型的操作")
+                                           "Idempotency-Key 已用于其他操作或不同参数")
                         return JSONResponse(status_code=202,
                                             content=job_dict(existing, replay=True))
                 job = Job(id=f"job_{uuid.uuid4().hex[:16]}", job_type=job_type,
@@ -141,6 +173,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             executor.submit(run_job, job_id, fn)
         return JSONResponse(status_code=202, content=snapshot)
+
+    EXECUTION = {"pending", "running", "collected", "collect_failed", "stuck"}
+    ANALYSIS = {"not_started", "analyzing", "analyzed", "analysis_failed",
+                "evidence_invalid"}
+
+    def check_filters(date_from=None, date_to=None, execution_status=None,
+                      analysis_status=None):
+        if date_from and date_to and date_from > date_to:
+            raise ApiError(422, "invalid_date_range", "date_from 不能晚于 date_to")
+        if execution_status and execution_status not in EXECUTION:
+            raise ApiError(422, "invalid_execution_status",
+                           f"execution_status 必须是 {sorted(EXECUTION)} 之一")
+        if analysis_status and analysis_status not in ANALYSIS:
+            raise ApiError(422, "invalid_analysis_status",
+                           f"analysis_status 必须是 {sorted(ANALYSIS)} 之一")
 
     # ---------------------------------------------------------- 路由
     @app.get("/api/v1/health")
@@ -183,6 +230,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def get_overview(brand_id: int | None = None, product_id: int | None = None,
                      platform: str | None = None,
                      date_from: date | None = None, date_to: date | None = None):
+        check_filters(date_from, date_to)
         with SessionLocal() as db:
             return services.overview(db, brand_id=brand_id, product_id=product_id,
                                      platform=platform, date_from=date_from,
@@ -196,6 +244,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                    analysis_status: str | None = None,
                    health_flag: str | None = None,
                    page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=200)):
+        check_filters(date_from, date_to, execution_status, analysis_status)
         with SessionLocal() as db:
             tasks = services.filter_tasks(
                 services.load_tasks(db), brand_id=brand_id, product_id=product_id,
@@ -248,6 +297,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def retry_task(task_id: int, body: RetryBody | None = Body(default=None),
                    idempotency_key: str | None = Header(default=None)):
         analyze_mode = (body.analyze_mode if body else "mock").lower()
+        if analyze_mode not in ("mock", "live"):
+            raise ApiError(422, "invalid_mode", "analyze_mode 必须是 mock 或 live")
+        if analyze_mode == "live" and not settings.live_configured:
+            raise ApiError(503, "live_not_configured",
+                           "Live 未配置：请设置 LLM_API_KEY/OPENAI_API_KEY，或用 mock")
         with SessionLocal() as db:
             task = services.get_task(db, task_id)
             if task.execution_status == "collected" and not idempotency_key:
@@ -295,9 +349,67 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/v1/incidents/{incident_id}/resolve")
     def resolve(incident_id: int, body: ResolveBody):
+        if body.mode.lower() not in ("mock", "live"):
+            raise ApiError(422, "invalid_mode", "mode 必须是 mock 或 live")
+        if body.mode.lower() == "live" and not settings.live_configured:
+            raise ApiError(503, "live_not_configured",
+                           "Live 未配置：请设置 LLM_API_KEY/OPENAI_API_KEY，或用 mock")
         with SessionLocal() as db:
             return services.resolve_incident(db, settings, incident_id,
                                              body.action, body.mode.lower())
+
+    @app.get("/api/v1/meta")
+    def meta():
+        """筛选维度字典：前端下拉不再硬编码品牌/产品/平台。"""
+        with SessionLocal() as db:
+            return {
+                "brands": [{"id": b.id, "name": b.name}
+                           for b in db.scalars(select(Brand).order_by(Brand.id))],
+                "products": [{"id": p.id, "brand_id": p.brand_id, "name": p.name}
+                             for p in db.scalars(select(Product).order_by(Product.id))],
+                "platforms": [{"id": p.id, "code": p.code, "name": p.name}
+                              for p in db.scalars(select(Platform).order_by(Platform.id))],
+                "execution_statuses": sorted(EXECUTION),
+                "analysis_statuses": sorted(ANALYSIS),
+            }
+
+    @app.get("/api/v1/jobs")
+    def list_jobs(status: str | None = None, job_type: str | None = None,
+                  page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=200)):
+        with SessionLocal() as db:
+            q = select(Job).order_by(Job.created_at.desc(), Job.id.desc())
+            if status:
+                q = q.where(Job.status == status)
+            if job_type:
+                q = q.where(Job.job_type == job_type)
+            rows = list(db.scalars(q))
+            start = (page - 1) * page_size
+            return {"items": [job_dict(j) for j in rows[start:start + page_size]],
+                    "total": len(rows), "page": page, "page_size": page_size}
+
+    @app.get("/api/v1/audit-logs")
+    def list_audit_logs(target_type: str | None = None, target_id: str | None = None,
+                        action: str | None = None,
+                        page: int = Query(1, ge=1),
+                        page_size: int = Query(50, ge=1, le=200)):
+        """证据追溯：谁在何时把什么从什么状态改成什么状态。"""
+        with SessionLocal() as db:
+            q = select(AuditLog).order_by(AuditLog.id.desc())
+            if target_type:
+                q = q.where(AuditLog.target_type == target_type)
+            if target_id:
+                q = q.where(AuditLog.target_id == target_id)
+            if action:
+                q = q.where(AuditLog.action == action)
+            rows = list(db.scalars(q))
+            start = (page - 1) * page_size
+            return {"items": [{
+                        "id": r.id, "actor": r.actor, "action": r.action,
+                        "target_type": r.target_type, "target_id": r.target_id,
+                        "before": r.before_json, "after": r.after_json,
+                        "created_at": r.created_at.isoformat() if r.created_at else None,
+                    } for r in rows[start:start + page_size]],
+                    "total": len(rows), "page": page, "page_size": page_size}
 
     @app.get("/")
     def root():

@@ -1,6 +1,6 @@
 # AI 数据采集与分析工作台（前端）
 
-React + Vite + TypeScript 单页工作台，白底「巡检台账」视觉：指标台账条、证据荧光笔高亮、印章红只标异常。
+React + Vite + TypeScript 单页工作台，白底「巡检台账」视觉：指标台账条、证据荧光笔高亮、印章红只标异常。组件层：Tailwind CSS v4（utilities 与设计 token 共存）+ shadcn/ui 风格组件（`src/components/ui.tsx`，Radix Select/Progress/Separator + cva）+ Lucide 图标；数据层 TanStack Query（总览/健康缓存与失效）；任务表 TanStack Table（列定义、当前页排序，服务端分页）；图表 Recharts（漏斗/平台提及率，`React.lazy` 拆包）。
 
 ## 运行
 

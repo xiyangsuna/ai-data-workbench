@@ -13,6 +13,18 @@ class Settings:
     llm_model: str = "gpt-4o-mini"
     stuck_threshold_minutes: int = 30
     jobs_sync: bool = False
+    llm_timeout_seconds: float = 60.0
+    llm_max_retries: int = 2  # 仅网络/429/5xx 瞬时失败重试
+
+    def __post_init__(self):
+        # 云厂商常给 postgres://，SQLAlchemy+psycopg 需显式驱动
+        url = self.database_url
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                object.__setattr__(
+                    self, "database_url",
+                    "postgresql+psycopg://" + url.removeprefix(prefix))
+                break
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -24,6 +36,8 @@ class Settings:
             llm_model=os.getenv("LLM_MODEL", os.getenv("OPENAI_MODEL", cls.llm_model)),
             stuck_threshold_minutes=int(os.getenv("STUCK_THRESHOLD_MINUTES", "30")),
             jobs_sync=os.getenv("JOBS_SYNC", "").lower() in {"1", "true", "yes"},
+            llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
+            llm_max_retries=max(0, int(os.getenv("LLM_MAX_RETRIES", "2"))),
         )
 
     @property

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from dataclasses import dataclass, field
 
 import httpx
@@ -59,6 +60,11 @@ def validate_output(output: dict, raw_answer: str, source_citations: list) -> li
         errors.append("citation_not_in_source")
     if not isinstance(output.get("risk_flags", []), list):
         errors.append("risk_flags_not_list")
+    # 逻辑一致性：未提及却推荐 = 结论自相矛盾，不进有效完成
+    if output.get("recommended") is True and output.get("brand_mentioned") is not True:
+        errors.append("recommended_without_mention")
+    if isinstance(evidence, str) and len(evidence) > 2000:
+        errors.append("evidence_too_long")
     return errors
 
 
@@ -105,23 +111,41 @@ def live_analyze(settings: Settings, raw_answer: str, asset_name: str, brand_nam
         f"可用引用来源：{json.dumps(source_citations, ensure_ascii=False)}\n"
         f"原始回答：{raw_answer}"
     )
-    try:
-        resp = httpx.post(
-            f"{settings.llm_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.llm_api_key}"},
-            json={
-                "model": settings.llm_model,
-                "messages": [{"role": "user", "content": prompt}],
-                "response_format": {"type": "json_object"},
-                "temperature": 0,
-            },
-            timeout=60,
-        )
-        resp.raise_for_status()
-        content = resp.json()["choices"][0]["message"]["content"]
-        parsed = json.loads(content)
-    except Exception as exc:  # 网络/HTTP/JSON 统一归为模型错误，保留原因可追查
-        raise AnalyzerError(f"live_call_failed: {exc}") from exc
+    last_exc: Exception | None = None
+    parsed = None
+    for attempt in range(settings.llm_max_retries + 1):
+        try:
+            # trust_env=False：不让环境代理劫持模型请求
+            with httpx.Client(trust_env=False,
+                              timeout=settings.llm_timeout_seconds) as client:
+                resp = client.post(
+                    f"{settings.llm_base_url.rstrip('/')}/chat/completions",
+                    headers={"Authorization": f"Bearer {settings.llm_api_key}"},
+                    json={
+                        "model": settings.llm_model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "response_format": {"type": "json_object"},
+                        "temperature": 0,
+                    },
+                )
+            if resp.status_code == 429 or resp.status_code >= 500:
+                raise AnalyzerError(f"live_http_{resp.status_code}")
+            resp.raise_for_status()
+            content = resp.json()["choices"][0]["message"]["content"]
+            # 容忍模型把 JSON 包在 ```json 代码块里
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
+            parsed = json.loads(content)
+            break
+        except AnalyzerError as exc:  # 429/5xx 可重试
+            last_exc = exc
+        except httpx.TransportError as exc:  # 网络瞬时失败可重试
+            last_exc = exc
+        except Exception as exc:  # 4xx/JSON 结构错误重试无意义
+            raise AnalyzerError(f"live_call_failed: {exc}") from exc
+        if attempt < settings.llm_max_retries:
+            time.sleep(min(0.5 * (2 ** attempt), 4.0))
+    if parsed is None:
+        raise AnalyzerError(f"live_call_failed: {last_exc}")
     out = {
         "summary": parsed.get("summary", ""),
         "brand_mentioned": parsed.get("brand_mentioned"),
